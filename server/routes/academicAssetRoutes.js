@@ -1,0 +1,20 @@
+import express from 'express';
+import verifyUser from '../middleware/authmiddleware.js';
+import { verifyRole } from '../middleware/roleMiddleware.js';
+import { listAssets, createAsset, updateAsset, assignAsset, updateReturn, listReturnRequests, inspectReturnRequest, updateMaintenance, updateIncident, listRequests, updateRequest } from '../controllers/academicAssetController.js';
+
+const router = express.Router();
+router.use(verifyUser);
+router.use(verifyRole(['academic', 'academic_officer', 'academicofficer', 'admin']));
+router.get('/', listAssets);
+router.get('/requests', listRequests);
+router.get('/return-requests', listReturnRequests);
+router.put('/return-requests/:id/inspect', inspectReturnRequest);
+router.patch('/requests/:id/status', updateRequest);
+router.post('/', createAsset);
+router.put('/:id', updateAsset);
+router.patch('/:id/assign', assignAsset);
+router.patch('/:id/return', updateReturn);
+router.patch('/:id/maintenance', updateMaintenance);
+router.patch('/:id/incident', updateIncident);
+export default router;

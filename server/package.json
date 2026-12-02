@@ -1,0 +1,33 @@
+{
+  "name": "bdu-clearance-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "nodemon --env-file=.env index.js",
+    "dev": "nodemon --env-file=.env index.js",
+    "seed:test": "node scripts/seedTestData.js",
+    "db:clean": "node scripts/cleanDatabase.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.1",
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.5",
+    "nodemon": "^3.1.14",
+    "path": "^0.12.7",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "kill-port": "^2.0.1"
+  },
+  "description": "This folder contains the backend server for the BDU clearance system.",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
