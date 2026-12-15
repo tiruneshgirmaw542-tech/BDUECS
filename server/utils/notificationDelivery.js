@@ -36,20 +36,6 @@ const sendSms = async (phone, message) => {
 
 export const sendTestSms = (phone) => sendSms(phone, 'This is a test SMS from the BDU Clearance System.');
 
-export const isSmsConfigured = () => Boolean(
-  process.env.TWILIO_ACCOUNT_SID?.trim()
-  && process.env.TWILIO_AUTH_TOKEN?.trim()
-  && process.env.TWILIO_FROM_NUMBER?.trim()
-);
-
-export const sendPasswordResetOtpSms = (phone, otp, language = 'en') => {
-  if (!/^\d{6}$/.test(otp)) throw new Error('Password reset OTP must be six digits.');
-  const message = language === 'am'
-    ? `BDU Clearance System: የይለፍ ቃል ለማደስ የማረጋገጫ ኮድዎ ${otp} ነው። ኮዱ በ5 ደቂቃ ውስጥ ጊዜው ያልፋል። ኮዱን ለማንም አያጋሩ።`
-    : `BDU Clearance System: Your password reset verification code is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`;
-  return sendSms(phone, message);
-};
-
 export const getEffectiveEmailSettings = (settings) => {
   const saved = settings?.emailSettings || {};
   const smtpHost = process.env.SMTP_HOST?.trim() || saved.smtpHost;
@@ -98,6 +84,36 @@ const sendEmail = async (recipient, notification, settings) => {
     replyTo: emailSettings.replyToEmail || undefined,
     subject: notification.title,
     text: `${notification.message}${notification.link ? `\n\nOpen the system: ${notification.link}` : ''}`,
+  });
+};
+
+export const isEmailConfigured = (settings) => {
+  const emailSettings = getEffectiveEmailSettings(settings);
+  return Boolean(emailSettings.enabled && emailSettings.smtpHost && emailSettings.senderEmail);
+};
+
+export const sendPasswordResetOtpEmail = async (email, otp, language = 'en', settings) => {
+  if (!/^\d{6}$/.test(otp)) throw new Error('Password reset OTP must be six digits.');
+  if (!email) throw new Error('Recipient does not have an email address.');
+
+  const emailSettings = getEffectiveEmailSettings(settings);
+  if (!emailSettings.enabled || !emailSettings.smtpHost || !emailSettings.senderEmail) {
+    throw new Error('Email is not configured. Set up and enable SMTP in Admin Settings.');
+  }
+
+  const subject = language === 'am'
+    ? 'የይለፍ ቃል ማደሻ ማረጋገጫ ኮድ'
+    : 'Password reset verification code';
+  const message = language === 'am'
+    ? `የይለፍ ቃልዎን ለማደስ የማረጋገጫ ኮድዎ ${otp} ነው። ኮዱ በ5 ደቂቃ ውስጥ ጊዜው ያልፋል። ኮዱን ለማንም አያጋሩ።`
+    : `Your password reset verification code is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`;
+
+  const transporter = createEmailTransporter(emailSettings);
+  await transporter.sendMail({
+    from: `"${emailSettings.senderName || 'BDU Clearance System'}" <${emailSettings.senderEmail}>`,
+    to: email,
+    subject,
+    text: message,
   });
 };
 

@@ -7,7 +7,7 @@ import bcrypt from 'bcrypt';
 import AuditLog from '../models/AuditLog.js';
 import Setting from '../models/Setting.js';
 import RolePermission from '../models/RolePermission.js';
-import { isSmsConfigured, sendPasswordResetOtpSms } from '../utils/notificationDelivery.js';
+import { isEmailConfigured, sendPasswordResetOtpEmail } from '../utils/notificationDelivery.js';
 
 const PASSWORD_RESET_OTP_TTL_MS = 5 * 60 * 1000;
 const PASSWORD_RESET_GRANT_TTL_MS = 10 * 60 * 1000;
@@ -58,25 +58,21 @@ const findActivePasswordResetAccount = async (identifier) => {
             { email: identifierPattern },
             { employeeId: identifierPattern },
         ],
-    }).select('_id phone');
+    }).select('_id email');
     let employee;
 
     if (!user) {
         employee = await Employee.findOne({ employeeId: identifierPattern })
-            .select('userId phone')
+            .select('userId')
             .lean();
         if (employee?.userId) {
-            user = await User.findOne({ _id: employee.userId, ...activeAccount }).select('_id phone');
+            user = await User.findOne({ _id: employee.userId, ...activeAccount }).select('_id email');
         }
-    }
-
-    if (user && !employee && !user.phone) {
-        employee = await Employee.findOne({ userId: user._id }).select('phone').lean();
     }
 
     return {
         user,
-        phone: user?.phone || employee?.phone || '',
+        email: user?.email || '',
     };
 };
 
@@ -244,17 +240,18 @@ const requestPasswordResetOtp = async (req, res) => {
         });
     }
 
-    if (!isSmsConfigured()) {
-        return res.status(503).json({
-            success: false,
-            error: 'SMS password recovery is not configured. Contact the ICT Directorate.',
-            code: 'SMS_NOT_CONFIGURED',
-        });
-    }
-
     try {
-        const { user, phone } = await findActivePasswordResetAccount(identifier);
-        if (user && phone) {
+        const settings = await Setting.findOne().lean();
+        if (!isEmailConfigured(settings)) {
+            return res.status(503).json({
+                success: false,
+                error: 'Email password recovery is not configured. Contact the ICT Directorate.',
+                code: 'EMAIL_NOT_CONFIGURED',
+            });
+        }
+
+        const { user, email } = await findActivePasswordResetAccount(identifier);
+        if (user && email) {
             const otp = createPasswordResetOtp();
             const otpHash = await bcrypt.hash(otp, 10);
             const now = new Date();
@@ -287,7 +284,7 @@ const requestPasswordResetOtp = async (req, res) => {
 
             if (resetRequest) {
                 try {
-                    await sendPasswordResetOtpSms(phone, otp, language);
+                    await sendPasswordResetOtpEmail(email, otp, language, settings);
                 } catch (error) {
                     try {
                         await User.updateOne(
@@ -303,7 +300,7 @@ const requestPasswordResetOtp = async (req, res) => {
                     } catch (cleanupError) {
                         console.error('Password reset OTP cleanup failed.', cleanupError.code || cleanupError.name || 'UNKNOWN');
                     }
-                    console.error('Password reset SMS delivery failed.', error.code || error.name || 'UNKNOWN');
+                    console.error('Password reset email delivery failed.', error.code || error.name || 'UNKNOWN');
                 }
             }
         }
@@ -311,8 +308,8 @@ const requestPasswordResetOtp = async (req, res) => {
         return res.status(202).json({
             success: true,
             message: language === 'am'
-                ? 'ንቁ መለያ ከተገኘ የማረጋገጫ ኮድ ወደተመዘገበው ስልክ ይላካል። ኮዱ በ5 ደቂቃ ውስጥ ጊዜው ያልፋል። ካልደረሰ ከICT ጋር ይገናኙ።'
-                : 'If an active account matches, a verification code will be sent to its registered phone. The code expires in 5 minutes. Contact ICT if it does not arrive.',
+                ? 'ንቁ መለያ ከተገኘ የማረጋገጫ ኮድ ወደተመዘገበው ኢሜይል ይላካል። ኮዱ በ5 ደቂቃ ውስጥ ጊዜው ያልፋል። ካልደረሰ ከICT ጋር ይገናኙ።'
+                : 'If an active account matches, a verification code will be sent to its registered email. It expires in 5 minutes. Contact ICT if it does not arrive.',
         });
     } catch (error) {
         console.error('Password reset OTP request failed.', error.code || error.name || 'UNKNOWN');
@@ -408,7 +405,7 @@ const verifyPasswordResetOtp = async (req, res) => {
         return res.status(200).json({
             success: true,
             resetToken: grant.token,
-            message: language === 'am' ? 'ስልኩ ተረጋግጧል። አዲስ የይለፍ ቃል ያዘጋጁ።' : 'Phone verified. Set a new password.',
+            message: language === 'am' ? 'ኢሜይሉ ተረጋግጧል። አዲስ የይለፍ ቃል ያዘጋጁ።' : 'Email verified. Set a new password.',
         });
     } catch (error) {
         console.error('Password reset OTP verification failed.', error.code || error.name || 'UNKNOWN');

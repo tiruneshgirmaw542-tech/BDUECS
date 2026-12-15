@@ -292,7 +292,7 @@ const Add = () => {
                     value={formData.email}
                     onChange={handleChange}
                     pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
-                    placeholder="Insert Email"
+                    placeholder="name@gmail.com or name@bdu.edu.et"
                     className="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none"
                     required
                   />

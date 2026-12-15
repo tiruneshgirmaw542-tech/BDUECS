@@ -12,8 +12,7 @@ import {
 } from './authController.js';
 import {
   getEffectiveEmailSettings,
-  isSmsConfigured,
-  sendPasswordResetOtpSms,
+  isEmailConfigured,
 } from '../utils/notificationDelivery.js';
 import { isTokenVersionCurrent } from '../middleware/authmiddleware.js';
 
@@ -60,57 +59,22 @@ test('enforces the configured password requirements', () => {
   }), true);
 });
 
-test('SMS recovery is configured only when all Twilio settings are present', () => {
-  const keys = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER'];
-  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
-
-  try {
-    for (const key of keys) process.env[key] = '';
-    assert.equal(isSmsConfigured(), false);
-
-    process.env.TWILIO_ACCOUNT_SID = 'AC00000000000000000000000000000000';
-    process.env.TWILIO_AUTH_TOKEN = 'test-auth-token';
-    process.env.TWILIO_FROM_NUMBER = '+15551234567';
-    assert.equal(isSmsConfigured(), true);
-  } finally {
-    for (const key of keys) {
-      if (previous[key] === undefined) delete process.env[key];
-      else process.env[key] = previous[key];
-    }
-  }
-});
-
-test('password reset SMS uses Twilio and normalizes Ethiopian phone numbers', async () => {
-  const keys = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER'];
-  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
-  const previousFetch = globalThis.fetch;
-  let request;
-
-  Object.assign(process.env, {
-    TWILIO_ACCOUNT_SID: 'AC00000000000000000000000000000000',
-    TWILIO_AUTH_TOKEN: 'test-auth-token',
-    TWILIO_FROM_NUMBER: '+15551234567',
-  });
-  globalThis.fetch = async (url, options) => {
-    request = { url, options };
-    return { ok: true };
+test('email password recovery requires enabled SMTP with a host and sender address', () => {
+  const configuredSettings = {
+    emailSettings: {
+      enabled: true,
+      smtpHost: 'smtp.example.test',
+      senderEmail: 'notifications@example.test',
+    },
   };
 
-  try {
-    await sendPasswordResetOtpSms('0912345678', '123456');
-    assert.match(request.url, /\/Accounts\/AC00000000000000000000000000000000\/Messages\.json$/);
-    const form = new URLSearchParams(request.options.body);
-    assert.equal(form.get('To'), '+251912345678');
-    assert.equal(form.get('From'), '+15551234567');
-    assert.match(form.get('Body'), /123456/);
-    assert.match(request.options.headers.Authorization, /^Basic /);
-  } finally {
-    globalThis.fetch = previousFetch;
-    for (const key of keys) {
-      if (previous[key] === undefined) delete process.env[key];
-      else process.env[key] = previous[key];
-    }
-  }
+  assert.equal(isEmailConfigured(configuredSettings), true);
+  assert.equal(isEmailConfigured({
+    emailSettings: { ...configuredSettings.emailSettings, enabled: false },
+  }), false);
+  assert.equal(isEmailConfigured({
+    emailSettings: { ...configuredSettings.emailSettings, senderEmail: '' },
+  }), false);
 });
 
 test('SMTP environment values still override saved settings for other notifications', () => {

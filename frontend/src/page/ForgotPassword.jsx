@@ -38,8 +38,8 @@ export default function ForgotPassword() {
       setStage('otp');
     } catch (requestError) {
       const code = requestError.response?.data?.code;
-      setError(code === 'SMS_NOT_CONFIGURED'
-        ? translations.smsServiceUnavailable
+      setError(code === 'EMAIL_NOT_CONFIGURED'
+        ? translations.emailServiceUnavailable
         : code === 'RATE_LIMITED'
           ? translations.recoveryRateLimited
           : code === 'INVALID_IDENTIFIER'

@@ -308,11 +308,11 @@ export default function Login() {
 
             <div className="space-y-3">
               <a
-                href="mailto:clearance@bdu.edu.et"
+                href="mailto:ftamlakgetu@gmail.com"
                 className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-medium text-blue-700 hover:bg-blue-50"
               >
                 <Mail size={18} />
-                clearance@bdu.edu.et
+                ftamlakgetu@gmail.com
               </a>
               <a
                 href="tel:+251582201010"

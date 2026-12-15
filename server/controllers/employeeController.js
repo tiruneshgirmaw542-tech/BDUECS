@@ -164,7 +164,7 @@ const addEmployee = async (req, res) => {
 
     if (!fullNamePattern.test(name.trim())) return res.status(400).json({ success: false, error: "Full name may contain letters, spaces, apostrophes, or hyphens only." });
     if (!employeeIdPattern.test(employeeId.trim())) return res.status(400).json({ success: false, error: "Employee ID may contain letters and numbers only." });
-    if (!emailPattern.test(email.trim())) return res.status(400).json({ success: false, error: "Enter a valid personal or institutional email address." });
+    if (!emailPattern.test(email.trim())) return res.status(400).json({ success: false, error: "Enter one email address, e.g. name@gmail.com or name@bdu.edu.et." });
     if (phone && !ethiopianPhonePattern.test(phone.replace(/\s/g, ''))) return res.status(400).json({ success: false, error: "Phone number must start with 09 or +251 and contain a valid Ethiopian mobile number." });
     if (!strongPasswordPattern.test(password)) return res.status(400).json({ success: false, error: "Password must contain a letter, a number, and a special character." });
 

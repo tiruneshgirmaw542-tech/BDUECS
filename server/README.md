@@ -11,19 +11,11 @@ This folder contains the backend server for the BDU clearance system.
 
 The server listens on port `5012` by default, matching the frontend development proxy. Set `PORT` in `.env` to override it.
 
-## Password recovery by SMS
+## Password recovery by email
 
-Password recovery uses Twilio SMS only; it does not send recovery email. Add these values to the ignored `server/.env`:
+Password recovery sends a six-digit OTP to the email address saved on the matching active account. Configure and enable SMTP in Admin Settings > Email Settings, then use the Email Settings test connection to confirm delivery. You can also configure SMTP in `server/.env` with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, and `EMAIL_FROM`; restart the backend after changing these values. For Gmail, use `smtp.gmail.com`, port `587`, `SMTP_SECURE=false`, your full Gmail address as `SMTP_USER` and `EMAIL_FROM`, and a Google App Password as `SMTP_PASS` (not your regular Gmail password). Keep credentials private. If an SMTP password is stored in Admin Settings, set `SMTP_PASSWORD_ENCRYPTION_KEY` in `server/.env` as described below.
 
-```env
-TWILIO_ACCOUNT_SID=
-TWILIO_AUTH_TOKEN=
-TWILIO_FROM_NUMBER=
-```
-
-Use the Twilio account SID and auth token from your provider dashboard, and a Twilio sender number enabled for SMS. Keep these values private and never put them in frontend configuration or source control. The system accepts stored Ethiopian `09...` numbers and converts them to E.164; other destinations must be stored in E.164 format. Serve the production frontend and API over HTTPS.
-
-The user can enter an Employee ID, username, or registered email address to identify the account. A six-digit OTP is sent only by SMS to the phone stored on the active account; an email address is only a lookup value and is never used for recovery delivery. The code expires after five minutes and is limited to five failed attempts. The OTP and subsequent reset grant are stored only as hashes. Recovery requests are rate-limited by IP, account existence and phone numbers are not returned, and a successful password change invalidates existing JWT sessions. SMTP settings elsewhere in this project remain for ordinary system notifications only.
+The user can enter an Employee ID, username, or registered email address to identify the account; the code is sent only to that account's saved email, not an arbitrary address entered in the form. The code expires after five minutes and is limited to five failed attempts. The OTP and subsequent reset grant are stored only as hashes. Recovery requests are rate-limited by IP, account existence and email addresses are not returned, and a successful password change invalidates existing JWT sessions. Serve the production frontend and API over HTTPS.
 
 ## AI assistant
 
