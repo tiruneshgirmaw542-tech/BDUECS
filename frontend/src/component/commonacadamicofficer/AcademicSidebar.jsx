@@ -11,8 +11,10 @@ import {
 
   X,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 const AcademicSidebar = ({ collapsed, mobileOpen, onClose, _onCollapse }) => {
+  const { translateMenuLabel } = useApp();
   const navItems = [
     { name: 'Dashboard', path: '/academic-dashboard', icon: LayoutDashboard },
     { name: 'Clearance Requests', path: '/academic-dashboard/clearance', icon: FileCheck },
@@ -52,7 +54,7 @@ const AcademicSidebar = ({ collapsed, mobileOpen, onClose, _onCollapse }) => {
               }
             >
               <Icon size={16} />
-              <span className={collapsed ? 'lg:hidden' : ''}>{item.name}</span>
+              <span className={collapsed ? 'lg:hidden' : ''}>{translateMenuLabel(item.name)}</span>
             </NavLink>
           );
         })}

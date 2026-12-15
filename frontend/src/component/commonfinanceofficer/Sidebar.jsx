@@ -1,7 +1,9 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { useApp } from "../../context/AppContext.jsx";
 
 export default function Sidebar() {
+  const { translateMenuLabel } = useApp();
   const navItems = [
     { name: "Dashboard", path: "/finance/dashboard", icon: "📊" },
     { name: "Clearance Requests", path: "/finance/requests", icon: "📑" },
@@ -27,11 +29,11 @@ export default function Sidebar() {
               className={({ isActive }) => linkClass(isActive)}
             >
               <span className="text-base">{item.icon}</span>
-              <span>{item.name}</span>
+              <span>{translateMenuLabel(item.name)}</span>
             </NavLink>
           ))}
           <NavLink to="/finance/records" end className={({ isActive }) => linkClass(isActive)}>
-            <span className="text-base">🧾</span><span>Financial Records</span>
+            <span className="text-base">🧾</span><span>{translateMenuLabel("Financial Records")}</span>
           </NavLink>
           {secondary.map((item) => (
             <NavLink
@@ -40,7 +42,7 @@ export default function Sidebar() {
               className={({ isActive }) => linkClass(isActive)}
             >
               <span className="text-base">{item.icon}</span>
-              <span>{item.name}</span>
+              <span>{translateMenuLabel(item.name)}</span>
             </NavLink>
           ))}
         </nav>

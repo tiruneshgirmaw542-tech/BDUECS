@@ -172,7 +172,7 @@ export const seedDefaultDeptHead = async () => {
 
 export const seedDefaultRoles = async () => {
     try {
-        const defaultRoles = ["employee", "admin", "hr_officer", "academic_officer", "finance_officer", "property_officer", "ict_officer", "library_officer", "dept_head", "sport_officer"];
+        const defaultRoles = ["employee", "admin", "hr_officer", "academic_officer", "finance_officer", "property_officer", "ict_officer", "library_officer", "dept_head", "sport_officer", "research_community_engagement_officer"];
         const libraryPermissions = {
             Dashboard: { view: true },
             "Clearance Requests": { view: true, edit: true, approve: true, reject: true },
@@ -221,6 +221,19 @@ export const seedDefaultRoles = async () => {
             Notifications: { view: true },
             "My Profile": { view: true, edit: true },
         };
+        const researchOfficerPermissions = {
+            Dashboard: { view: true },
+            "Clearance Requests": { view: true, approve: true, reject: true },
+            "Research Projects": { view: true, create: true, edit: true, delete: true },
+            "Community Engagement": { view: true, create: true, edit: true, delete: true },
+            "Research Publications": { view: true, create: true, edit: true, delete: true },
+            Partnerships: { view: true, create: true, edit: true, delete: true },
+            "Research Equipment": { view: true, create: true, edit: true, delete: true },
+            Reports: { view: true, create: true, export: true },
+            "Clearance History": { view: true },
+            Notifications: { view: true },
+            "My Profile": { view: true, edit: true },
+        };
         const financeOfficerPermissions = {
             Dashboard: { view: true },
             "Clearance Requests": { view: true, edit: true, approve: true, reject: true },
@@ -240,6 +253,7 @@ export const seedDefaultRoles = async () => {
             dept_head: deptHeadPermissions,
             ict_officer: ictPermissions,
             sport_officer: sportOfficerPermissions,
+            research_community_engagement_officer: researchOfficerPermissions,
         };
         
         for (const roleName of defaultRoles) {

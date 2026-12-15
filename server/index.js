@@ -52,6 +52,7 @@ import ictAssetRouter from './routes/ictAssetRoutes.js';
 import academicRouter from './routes/academicRoutes.js';
 import academicAssetRouter from './routes/academicAssetRoutes.js';
 import sportRouter from './routes/sportRoutes.js';
+import researchRouter from './routes/researchRoutes.js';
 
 // 🧑‍💼 HR Officer Router Import
 import hrRouter from './routes/hrRoutes.js';
@@ -165,6 +166,7 @@ const startServer = async () => {
 
   // Sport Officer Routes Integration
   app.use('/api/sport', sportRouter);
+  app.use('/api/research', researchRouter);
 
   // 🧑‍💼 HR Officer Routes Integration
   app.use('/api/hr', hrRouter);

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
 import { useAuth } from "../context/authContext";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useApp } from "../context/AppContext.jsx";
 import bduLogo from "../assets/bdu-logo.png";
 import bgImage from "../assets/image3.png";
 import { Mail, Phone, X, Lock, User, Eye, EyeOff, LogIn } from "lucide-react";
@@ -15,7 +16,10 @@ export default function Login() {
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { login } = useAuth();
+  const { login: signIn } = useAuth();
+  const { t, lang } = useApp();
+  const translations = t.ui.login;
+  const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,15 +55,18 @@ export default function Login() {
       const data = response.data;
 
       if (!data.success) {
+        const responseError = String(data.error || "").toLowerCase();
         setError(
-          data.error === "wrong password"
-            ? "Wrong password. Please check your credentials."
-            : data.error || "Login failed. Please check your credentials."
+          responseError === "wrong password"
+            ? translations.wrongPassword
+            : !data.error || responseError.includes("login failed")
+              ? translations.loginFailed
+              : data.error
         );
         return;
       }
 
-      login({ ...data.user, token: data.token });
+      signIn({ ...data.user, token: data.token });
       localStorage.setItem("token", data.token);
 
       const normalizedRole = normalizeRole(data.user?.role);
@@ -74,6 +81,12 @@ export default function Login() {
         targetRoute = "/employee-dashboard";
       } else if (["sportofficer", "sport"].includes(normalizedRole)) {
         targetRoute = "/sport-dashboard";
+      } else if ([
+        "researchcommunityengagementofficer",
+        "researchcommunityengagementdirectorate",
+        "researchandcommunityengagementdirectorate",
+      ].includes(normalizedRole)) {
+        targetRoute = "/research-community";
       } else if (["depthead", "departmenthead", "dept_head", "department_head", "head"].includes(normalizedRole)) {
         targetRoute = "/dept-head/dashboard";
       } else if (["library", "libraryofficer", "library_officer"].includes(normalizedRole)) {
@@ -96,14 +109,16 @@ export default function Login() {
       const responseError = err?.response?.data?.error;
 
       if (status === 502 || status === 503 || status === 504 || !err?.response) {
-        setError("The backend server is unavailable. Start the API service and try again.");
+        setError(translations.backendUnavailable);
         return;
       }
 
       setError(
         err.code === "ECONNABORTED"
-          ? "The login server did not respond in time. Check that the backend and database are running, then try again."
-          : responseError || err.message || "A server error occurred! Please try again."
+          ? translations.timeout
+          : lang === "am" && !responseError
+            ? translations.serverError
+            : responseError || err.message || translations.serverError
       );
     } finally {
       setLoading(false);
@@ -129,12 +144,18 @@ export default function Login() {
             <img src={bduLogo} alt="Bahir Dar University logo" className="h-full w-full object-contain" />
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-slate-500">Login Page System</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-slate-500">{translations.pageSystem}</p>
             <h1 className="mt-1 text-xl font-extrabold text-slate-900">
-              Bahir Dar University Employee Clearance System
+              {t.universityName} {t.systemName}
             </h1>
           </div>
         </header>
+
+        {location.state?.passwordResetSuccess && (
+          <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status">
+            {translations.passwordResetSuccess}
+          </div>
+        )}
 
         {/* Error */}
         {error && (
@@ -148,7 +169,7 @@ export default function Login() {
           {/* Email / Username */}
           <div>
             <label htmlFor="login-identifier" className="mb-2 block text-sm font-bold uppercase tracking-[0.16em] text-slate-600">
-              Email / Username
+              {translations.emailUsername}
             </label>
             <div className="relative">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
@@ -170,7 +191,7 @@ export default function Login() {
           {/* Password */}
           <div>
             <label htmlFor="login-password" className="mb-2 block text-sm font-bold uppercase tracking-[0.16em] text-slate-600">
-              Password
+              {translations.password}
             </label>
             <div className="relative">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
@@ -184,14 +205,14 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-4 pl-11 pr-12 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200"
-                placeholder="Enter password"
+                placeholder={translations.enterPassword}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600 transition"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? translations.hidePassword : translations.showPassword}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -205,11 +226,14 @@ export default function Login() {
                 type="checkbox"
                 className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
               />
-              Remember me
+              {translations.rememberMe}
             </label>
-            <a href="#" className="font-semibold text-blue-600 hover:text-blue-700 hover:underline">
-              Forgot password?
-            </a>
+            <Link
+              to="/forgot-password"
+              className="font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+            >
+              {translations.forgotPassword}
+            </Link>
           </div>
 
           {/* Submit */}
@@ -225,12 +249,12 @@ export default function Login() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
-                  Signing in...
+                  {translations.signingIn}
                 </>
               ) : (
                 <>
                   <LogIn size={18} />
-                  Login
+                  {translations.login}
                 </>
               )}
             </span>
@@ -239,13 +263,13 @@ export default function Login() {
 
         {/* Contact Support */}
         <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{" "}
+          {translations.noAccount}{" "}
           <button
             type="button"
             onClick={() => setIsSupportOpen(true)}
             className="font-bold text-blue-600 hover:text-blue-700 hover:underline"
           >
-            Contact ICT Directorate
+            {translations.contactIct}
           </button>
         </p>
       </section>
@@ -266,15 +290,15 @@ export default function Login() {
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
                 <h2 id="support-dialog-title" className="text-lg font-bold text-slate-900">
-                  ICT & Login Support
+                  {translations.supportTitle}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Contact the university clearance helpdesk for account or login assistance.
+                  {translations.supportDescription}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close support details"
+                aria-label={translations.closeSupport}
                 onClick={() => setIsSupportOpen(false)}
                 className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
               >

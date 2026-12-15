@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/authContext';
 import { Menu, LogOut } from 'lucide-react';
 import API from '../../utils/api.jsx';
+import PreferenceControls from '../PreferenceControls.jsx';
+import { useApp } from '../../context/AppContext.jsx';
 
 const resolveProfileImageUrl = (value) => {
   if (!value) return '';
@@ -12,6 +14,7 @@ const resolveProfileImageUrl = (value) => {
 
 export default function Navbar({ title = "FINANCE DASHBOARD", onMenuClick, onLogout }) {
   const { user } = useAuth();
+  const { translateMenuLabel, t } = useApp();
   const [profileImage, setProfileImage] = useState(user?.profileImage || '');
   const [imageError, setImageError] = useState(false);
   const profileImageUrl = resolveProfileImageUrl(profileImage);
@@ -47,7 +50,7 @@ export default function Navbar({ title = "FINANCE DASHBOARD", onMenuClick, onLog
           <button 
             type="button" 
             onClick={onMenuClick} 
-            aria-label="Open finance navigation" 
+            aria-label={translateMenuLabel('Open navigation menu')}
             className="rounded-lg p-2 text-emerald-200 hover:bg-emerald-800 hover:text-white lg:hidden"
           >
             <Menu size={18} />
@@ -55,7 +58,7 @@ export default function Navbar({ title = "FINANCE DASHBOARD", onMenuClick, onLog
           <img src="/src/assets/bdu-logo.png" alt="BDU Logo" className="w-10 h-10" />
           <div>
             <h1 className="truncate text-sm font-extrabold uppercase tracking-wider text-amber-400 md:text-base">
-              BDU Employee Clearance System
+              {t.universityName} {translateMenuLabel('Employee Clearance System')}
             </h1>
           </div>
         </div>
@@ -63,11 +66,12 @@ export default function Navbar({ title = "FINANCE DASHBOARD", onMenuClick, onLog
         {/* Dashboard Title / Welcome Message Centered */}
         <div className="flex-1 px-4 text-center hidden md:block">
           <h2 className="text-xs sm:text-sm font-bold tracking-wider uppercase text-emerald-100">
-            {title}
+            {translateMenuLabel(title)}
           </h2>
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-4">
+          <PreferenceControls />
           <div className="text-right hidden sm:block">
             <p className="text-xs font-semibold">{user?.name || 'Finance Officer'}</p>
             <p className="text-[10px] text-emerald-200">{user?.email || 'finance@bdu.edu.et'}</p>
@@ -89,7 +93,7 @@ export default function Navbar({ title = "FINANCE DASHBOARD", onMenuClick, onLog
             onClick={onLogout}
             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300/40 bg-emerald-800/60 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700"
           >
-            <LogOut size={14} /> Logout
+            <LogOut size={14} /> {t.ui.common.logout}
           </button>
         </div>
       </div>

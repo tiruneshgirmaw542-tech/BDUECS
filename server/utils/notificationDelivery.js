@@ -36,17 +36,61 @@ const sendSms = async (phone, message) => {
 
 export const sendTestSms = (phone) => sendSms(phone, 'This is a test SMS from the BDU Clearance System.');
 
+export const isSmsConfigured = () => Boolean(
+  process.env.TWILIO_ACCOUNT_SID?.trim()
+  && process.env.TWILIO_AUTH_TOKEN?.trim()
+  && process.env.TWILIO_FROM_NUMBER?.trim()
+);
+
+export const sendPasswordResetOtpSms = (phone, otp, language = 'en') => {
+  if (!/^\d{6}$/.test(otp)) throw new Error('Password reset OTP must be six digits.');
+  const message = language === 'am'
+    ? `BDU Clearance System: የይለፍ ቃል ለማደስ የማረጋገጫ ኮድዎ ${otp} ነው። ኮዱ በ5 ደቂቃ ውስጥ ጊዜው ያልፋል። ኮዱን ለማንም አያጋሩ።`
+    : `BDU Clearance System: Your password reset verification code is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`;
+  return sendSms(phone, message);
+};
+
+export const getEffectiveEmailSettings = (settings) => {
+  const saved = settings?.emailSettings || {};
+  const smtpHost = process.env.SMTP_HOST?.trim() || saved.smtpHost;
+  const senderEmail = process.env.EMAIL_FROM?.trim() || saved.senderEmail;
+  const smtpUsername = process.env.SMTP_USER?.trim() || saved.smtpUsername;
+  const secureOverride = process.env.SMTP_SECURE?.trim().toLowerCase();
+  const encryption = secureOverride === 'true'
+    ? 'SSL'
+    : secureOverride === 'false'
+      ? 'TLS'
+      : saved.encryption || 'TLS';
+  const hasEnvironmentConfiguration = Boolean(process.env.SMTP_HOST?.trim() || process.env.EMAIL_FROM?.trim());
+
+  return {
+    ...saved,
+    enabled: hasEnvironmentConfiguration ? Boolean(smtpHost && senderEmail) : saved.enabled,
+    smtpHost,
+    smtpPort: Number(process.env.SMTP_PORT) || Number(saved.smtpPort) || 587,
+    smtpUsername,
+    smtpPassword: process.env.SMTP_PASS || (smtpUsername ? decryptSecret(saved.smtpPassword) : ''),
+    senderEmail,
+    senderName: process.env.EMAIL_FROM_NAME?.trim() || saved.senderName || 'BDU Clearance System',
+    encryption,
+  };
+};
+
+const createEmailTransporter = (emailSettings) => nodemailer.createTransport({
+  host: emailSettings.smtpHost,
+  port: Number(emailSettings.smtpPort) || 587,
+  secure: emailSettings.encryption === 'SSL',
+  requireTLS: emailSettings.encryption === 'TLS',
+  auth: emailSettings.smtpUsername
+    ? { user: String(emailSettings.smtpUsername).trim(), pass: emailSettings.smtpPassword }
+    : undefined,
+});
+
 const sendEmail = async (recipient, notification, settings) => {
-  const emailSettings = settings?.emailSettings;
+  const emailSettings = getEffectiveEmailSettings(settings);
   if (!recipient?.email) throw new Error('Recipient does not have an email address.');
   if (!emailSettings?.enabled || !emailSettings.smtpHost || !emailSettings.senderEmail) throw new Error('Email is not configured. Set up and enable SMTP in Admin Settings.');
-  const transporter = nodemailer.createTransport({
-    host: emailSettings.smtpHost,
-    port: Number(emailSettings.smtpPort) || 587,
-    secure: emailSettings.encryption === 'SSL',
-    requireTLS: emailSettings.encryption === 'TLS',
-    auth: emailSettings.smtpUsername ? { user: String(emailSettings.smtpUsername).trim(), pass: decryptSecret(emailSettings.smtpPassword).replace(/\s/g, '') } : undefined,
-  });
+  const transporter = createEmailTransporter(emailSettings);
   await transporter.sendMail({
     from: `"${emailSettings.senderName || 'BDU Clearance System'}" <${emailSettings.senderEmail}>`,
     to: recipient.email,

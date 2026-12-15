@@ -53,12 +53,19 @@ const clearanceSchema = new mongoose.Schema(
       default: "employee",
     },
     clearanceType: { type: String, default: "Employee Clearance" },
+    expectedDate: { type: Date, default: null },
     effectiveSeparationDate: { type: Date, default: null },
+    additionalInfo: { type: String, default: "" },
     supportingDocument: {
       path: { type: String, default: null },
       originalName: { type: String, default: null },
       mimeType: { type: String, default: null },
     },
+    supportingDocuments: [{
+      path: { type: String, required: true },
+      originalName: { type: String, required: true },
+      mimeType: { type: String, required: true },
+    }],
     // status እና overallStatus አንድ አይነት ፍሰት እንዲኖራቸው ተስተካክሏል
     status: {
       type: String,
@@ -93,6 +100,7 @@ const clearanceSchema = new mongoose.Schema(
         isRequired: { type: Boolean, default: false },
       },
       sport: { ...approvalObject },
+      researchCommunityEngagement: { ...approvalObject },
       hr: { ...approvalObject },
     },
   },
@@ -104,7 +112,7 @@ clearanceSchema.pre('validate', function validateDepartmentHeadGate() {
     || this.status === 'DEPARTMENT_HEAD_APPROVED'
     || this.status === 'IN_PROGRESS'
     || this.status === 'COMPLETED';
-  const downstreamKeys = ['library', 'finance', 'property', 'ict', 'sport', 'academic', 'hr'];
+  const downstreamKeys = ['library', 'finance', 'property', 'ict', 'sport', 'academic', 'researchCommunityEngagement', 'hr'];
   const hasDownstreamApproval = downstreamKeys.some((key) => ['Approved', 'Completed'].includes(this.approvals?.[key]?.status));
 
   if (!departmentHeadApproved && hasDownstreamApproval) {

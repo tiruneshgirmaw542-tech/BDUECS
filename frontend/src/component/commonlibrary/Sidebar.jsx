@@ -9,6 +9,7 @@ import {
   FileText,
   User,
 } from 'lucide-react'
+import { useApp } from '../../context/AppContext.jsx'
 
 const navItems = [
   { name: 'Dashboard', path: 'dashboard', icon: LayoutDashboard },
@@ -22,6 +23,7 @@ const navItems = [
 ]
 
 const LibrarySidebar = ({ mobileOpen = false, onClose = () => {} }) => {
+  const { translateMenuLabel } = useApp()
   const location = useLocation()
   const basePath = location.pathname.startsWith('/library/') ? '/library' : '/library-dashboard'
 
@@ -55,7 +57,7 @@ const LibrarySidebar = ({ mobileOpen = false, onClose = () => {} }) => {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0 transition-transform duration-300" />
-                <span>{item.name}</span>
+                <span>{translateMenuLabel(item.name)}</span>
               </NavLink>
             )
           })}

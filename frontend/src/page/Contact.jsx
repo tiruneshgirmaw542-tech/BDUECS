@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { 
   Mail, 
   Phone, 
@@ -17,13 +17,15 @@ import {
   AlertTriangle
 } from "lucide-react";
 import Footer from '../component/footer.jsx';
+import { useApp } from '../context/AppContext.jsx';
 
 export default function Contact() {
-  const navigate = useNavigate();
+  const { t } = useApp();
+  const translations = t.contact;
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState(null);
   const [isOpenNow, setIsOpenNow] = useState(false);
-  const [formStatus, setFormStatus] = useState('');
+  const [formStatus, setFormStatus] = useState(false);
   
   const [formData, setFormData] = useState({
     fullName: '',
@@ -68,12 +70,12 @@ export default function Contact() {
 
   const updateField = (field, value) => {
     setFormData((current) => ({ ...current, [field]: value }));
-    setFormStatus('');
+    setFormStatus(false);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setFormStatus('Your message has been received. The Employee Clearance Support Office will contact you via your email during working hours.');
+    setFormStatus(true);
     setFormData({
       fullName: '',
       employeeId: '',
@@ -85,37 +87,16 @@ export default function Contact() {
   };
 
   const supportCategories = [
-    { name: 'Clearance Application', icon: '📄' },
-    { name: 'Clearance Status', icon: '🔍' },
-    { name: 'Document Problem', icon: '📁' },
-    { name: 'Office Approval', icon: '🏛️' },
-    { name: 'Login / Account', icon: '👤' },
-    { name: 'Technical Problem', icon: '⚙️' },
-    { name: 'Other', icon: '❓' }
+    { name: 'Clearance Application', translationKey: 'application', icon: '📄' },
+    { name: 'Clearance Status', translationKey: 'status', icon: '🔍' },
+    { name: 'Document Problem', translationKey: 'document', icon: '📁' },
+    { name: 'Office Approval', translationKey: 'approval', icon: '🏛️' },
+    { name: 'Login / Account', translationKey: 'account', icon: '👤' },
+    { name: 'Technical Problem', translationKey: 'technical', icon: '⚙️' },
+    { name: 'Other', translationKey: 'other', icon: '❓' }
   ];
 
-  const faqs = [
-    {
-      q: "How do I start my clearance?",
-      a: "Use the Get Started button, sign in with your employee account, and submit your clearance application with the required documents[cite: 2]."
-    },
-    {
-      q: "How can I track my clearance status?",
-      a: "Sign in to your employee account and open the clearance status page to see each responsible office and its current approval status[cite: 2]."
-    },
-    {
-      q: "What documents are required?",
-      a: "Requirements depend on your clearance case. Review the Instructions page and upload clear copies of the documents requested by each office[cite: 2]."
-    },
-    {
-      q: "What if my clearance is returned by an office?",
-      a: "Read the office comment, correct the issue, and resubmit the required document. Contact support if you need clarification about the return[cite: 2]."
-    },
-    {
-      q: "How long does the clearance process take?",
-      a: "Processing time depends on the responsible offices and document completeness (typically 2–5 working days once physical assets are returned). You can track progress online after submitting[cite: 1, 2]."
-    }
-  ];
+  const faqs = translations.faqs;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans flex flex-col justify-between">
@@ -127,9 +108,9 @@ export default function Contact() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10">
           
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 text-white">Contact Us</h1>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 text-white">{translations.title}</h1>
           <p className="text-xs sm:text-base text-slate-200">
-            Have questions about the employee clearance process? Direct contacts, support categories, and helpdesk channels are ready to assist you.
+            {translations.intro}
           </p>
         </div>
       </div>
@@ -147,7 +128,7 @@ export default function Contact() {
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                   <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-                  BDU Helpdesk Support
+                  {translations.helpdeskSupport}
                 </div>
 
                 {/* Dynamic Campus Open Status */}
@@ -155,15 +136,15 @@ export default function Contact() {
                   isOpenNow ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-amber-50 text-amber-700 border border-amber-200"
                 }`}>
                   <span className={`h-2 w-2 rounded-full ${isOpenNow ? "bg-emerald-500" : "bg-amber-500"}`} />
-                  {isOpenNow ? "Offices Open Now" : "Offices Closed"}
+                  {isOpenNow ? translations.officesOpenNow : translations.officesClosed}
                 </div>
               </div>
 
               <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                Clearance Support Center
+                {translations.supportCenterTitle}
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Direct communication channels for Bahir Dar University staff exit and clearance procedures.
+                {translations.supportCenterDescription}
               </p>
 
               {/* INTERACTIVE CONTACT CARDS */}
@@ -181,11 +162,11 @@ export default function Contact() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-slate-900 text-xs sm:text-sm">Main Campus HQ</h3>
+                      <h3 className="font-bold text-slate-900 text-xs sm:text-sm">{translations.mainCampusHq}</h3>
                       <ExternalLink size={14} className="text-slate-400 group-hover:text-blue-600 transition" />
                     </div>
                     <p className="mt-0.5 text-xs text-slate-600 truncate">
-                      Employee Clearance Office, Bahir Dar, Ethiopia
+                      {translations.clearanceOfficeAddress}
                     </p>
                   </div>
                 </a>
@@ -199,7 +180,7 @@ export default function Contact() {
                     <Phone size={18} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-900 text-xs sm:text-sm">Hotline & Extension</h3>
+                    <h3 className="font-bold text-slate-900 text-xs sm:text-sm">{translations.hotlineExtension}</h3>
                     <p className="mt-0.5 text-xs text-slate-600">
                       +251 58 220 1010 / +251 58 226 4066
                     </p>
@@ -213,21 +194,21 @@ export default function Contact() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-slate-900 text-xs sm:text-sm">Official Email</h3>
+                      <h3 className="font-bold text-slate-900 text-xs sm:text-sm">{translations.officialEmail}</h3>
                       <button 
                         onClick={handleCopyEmail}
-                        title="Copy Email Address"
+                        title={translations.copyEmailAddress}
                         className="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-slate-200 hover:border-blue-300 transition cursor-pointer"
                       >
                         {copied ? (
                           <>
                             <Check size={12} className="text-emerald-600" />
-                            <span className="text-emerald-600 text-[10px]">Copied</span>
+                            <span className="text-emerald-600 text-[10px]">{translations.copied}</span>
                           </>
                         ) : (
                           <>
                             <Copy size={12} />
-                            <span className="text-[10px]">Copy</span>
+                            <span className="text-[10px]">{translations.copy}</span>
                           </>
                         )}
                       </button>
@@ -244,20 +225,20 @@ export default function Contact() {
               <div className="mt-5 p-3.5 rounded-2xl bg-slate-100/70 border border-slate-200">
                 <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
                   <Building size={14} className="text-blue-600" />
-                  Key Department Extensions
+                  {translations.departmentExtensions}
                 </h4>
                 <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
                   <div className="bg-white p-1.5 rounded-lg border border-slate-200/60">
-                    <span className="font-semibold text-slate-800 block">Library Hub:</span> Ext. 104
+                    <span className="font-semibold text-slate-800 block">{translations.departments.library}:</span> {translations.extensionPrefix} 104
                   </div>
                   <div className="bg-white p-1.5 rounded-lg border border-slate-200/60">
-                    <span className="font-semibold text-slate-800 block">Property & Store:</span> Ext. 212
+                    <span className="font-semibold text-slate-800 block">{translations.departments.property}:</span> {translations.extensionPrefix} 212
                   </div>
                   <div className="bg-white p-1.5 rounded-lg border border-slate-200/60">
-                    <span className="font-semibold text-slate-800 block">Finance Dept:</span> Ext. 305
+                    <span className="font-semibold text-slate-800 block">{translations.departments.finance}:</span> {translations.extensionPrefix} 305
                   </div>
                   <div className="bg-white p-1.5 rounded-lg border border-slate-200/60">
-                    <span className="font-semibold text-slate-800 block">HR Directorate:</span> Ext. 401
+                    <span className="font-semibold text-slate-800 block">{translations.departments.hr}:</span> {translations.extensionPrefix} 401
                   </div>
                 </div>
               </div>
@@ -268,7 +249,7 @@ export default function Contact() {
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
               <span className="flex items-center gap-1.5">
                 <Clock size={14} className="text-blue-600" />
-                Mon – Fri (8:00 AM – 4:30 PM EAT)
+                {translations.operatingHours}
               </span>
             </div>
           </div>
@@ -277,18 +258,18 @@ export default function Contact() {
           <div className="lg:col-span-7 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm flex flex-col justify-between">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                Send a Message
+                {translations.sendMessage}
               </span>
               <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
-                Contact the Support Team
+                {translations.supportTeamTitle}
               </h2>
-              <p className="text-xs text-slate-500 mt-1">Send us a detailed inquiry regarding your clearance process and we will respond promptly.</p>
+              <p className="text-xs text-slate-500 mt-1">{translations.inquiryDescription}</p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Full Name *
+                      {translations.fields.fullName} *
                     </label>
                     <input 
                       type="text"
@@ -296,12 +277,12 @@ export default function Contact() {
                       value={formData.fullName}
                       onChange={(e) => updateField('fullName', e.target.value)}
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                      placeholder="e.g. Dr. Abebe Kebede" 
+                      placeholder={translations.placeholders.fullName}
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Employee ID *
+                      {translations.fields.employeeId} *
                     </label>
                     <input 
                       type="text"
@@ -309,7 +290,7 @@ export default function Contact() {
                       value={formData.employeeId}
                       onChange={(e) => updateField('employeeId', e.target.value)}
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition" 
-                      placeholder="e.g. BDU/EMP/1024" 
+                      placeholder={translations.placeholders.employeeId}
                     />
                   </div>
                 </div>
@@ -317,7 +298,7 @@ export default function Contact() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Email Address *
+                      {translations.fields.emailAddress} *
                     </label>
                     <input 
                       type="email"
@@ -330,7 +311,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Subject / Issue Type *
+                      {translations.fields.subject} *
                     </label>
                     <select 
                       required
@@ -338,17 +319,17 @@ export default function Contact() {
                       onChange={(e) => updateField('subject', e.target.value)}
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
                     >
-                      <option value="">Select subject</option>
-                      <option value="General Inquiry">General Inquiry</option>
-                      <option value="Technical Issue">Technical Issue</option>
-                      <option value="Clearance Delay">Clearance Delay</option>
+                      <option value="">{translations.placeholders.subject}</option>
+                      <option value="General Inquiry">{translations.subjectOptions.general}</option>
+                      <option value="Technical Issue">{translations.subjectOptions.technical}</option>
+                      <option value="Clearance Delay">{translations.subjectOptions.delay}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Category *
+                    {translations.fields.category} *
                   </label>
                   <select 
                     required
@@ -356,17 +337,17 @@ export default function Contact() {
                     onChange={(e) => updateField('category', e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
                   >
-                    <option value="">Select a category</option>
-                    <option value="Clearance Application">Clearance Application</option>
-                    <option value="Clearance Status">Clearance Status</option>
-                    <option value="Document Problem">Document Problem</option>
-                    <option value="Office Approval">Office Approval</option>
+                    <option value="">{translations.placeholders.category}</option>
+                    <option value="Clearance Application">{translations.supportCategories.application}</option>
+                    <option value="Clearance Status">{translations.supportCategories.status}</option>
+                    <option value="Document Problem">{translations.supportCategories.document}</option>
+                    <option value="Office Approval">{translations.supportCategories.approval}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Detailed Message *
+                    {translations.fields.detailedMessage} *
                   </label>
                   <textarea 
                     rows={4} 
@@ -374,7 +355,7 @@ export default function Contact() {
                     value={formData.message}
                     onChange={(e) => updateField('message', e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition resize-none" 
-                    placeholder="Describe your inquiry, asset return details, or departmental issue..."
+                    placeholder={translations.placeholders.message}
                   ></textarea>
                 </div>
 
@@ -384,13 +365,13 @@ export default function Contact() {
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 transition active:scale-95 cursor-pointer"
                   >
                     <Send size={16} />
-                    Send Message
+                    {translations.sendMessage}
                   </button>
 
                   {formStatus && (
                     <div role="status" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-3 animate-fade-in">
                       <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                      <span>{formStatus}</span>
+                      <span>{translations.submitSuccess}</span>
                     </div>
                   )}
                 </div>
@@ -407,7 +388,7 @@ export default function Contact() {
           <div className="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
             <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-1.5">
               <Building size={16} className="text-blue-600" />
-              Support Categories
+              {translations.supportCategoriesTitle}
             </h3>
             <div className="space-y-2">
               {supportCategories.map((cat) => (
@@ -421,7 +402,7 @@ export default function Contact() {
                 >
                   <div className="flex items-center space-x-2.5">
                     <span>{cat.icon}</span>
-                    <span>{cat.name}</span>
+                    <span>{translations.supportCategories[cat.translationKey]}</span>
                   </div>
                   <span className="text-slate-400">&gt;</span>
                 </button>
@@ -434,7 +415,7 @@ export default function Contact() {
             <div>
               <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <HelpCircle size={16} className="text-blue-600" />
-                Frequently Asked Questions
+                {translations.faqTitle}
               </h3>
               <div className="space-y-2.5">
                 {faqs.map((faq, index) => (
@@ -443,12 +424,12 @@ export default function Contact() {
                       onClick={() => setOpenFaq(openFaq === index ? null : index)}
                       className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-slate-800 flex items-center justify-between hover:bg-slate-50 transition cursor-pointer"
                     >
-                      <span>{faq.q}</span>
+                      <span>{faq.question}</span>
                       {openFaq === index ? <ChevronUp size={14} className="text-blue-600" /> : <ChevronDown size={14} className="text-slate-400" />}
                     </button>
                     {openFaq === index && (
                       <div className="px-3.5 py-2.5 text-[11px] text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
-                        {faq.a}
+                        {faq.answer}
                       </div>
                     )}
                   </div>
@@ -458,7 +439,7 @@ export default function Contact() {
 
             <div className="pt-3 text-center border-t border-slate-100">
               <Link to="/instructions" className="inline-block px-5 py-2 border border-blue-600 text-blue-600 hover:bg-blue-50 text-xs font-semibold rounded-xl transition">
-                View All Instructions & Guidelines &rarr;
+                {translations.viewGuidelines} &rarr;
               </Link>
             </div>
           </div>
@@ -469,9 +450,9 @@ export default function Contact() {
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
           <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-1.5">
             <MapPin size={16} className="text-blue-600" />
-            Our Location
+            {translations.ourLocation}
           </h3>
-          <p className="text-xs text-slate-500">Visit us physically at Bahir Dar University Main Campus for direct office assistance[cite: 2].</p>
+          <p className="text-xs text-slate-500">{translations.locationDescription}</p>
           
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 items-center">
             <div>
@@ -482,13 +463,13 @@ export default function Contact() {
                 className="inline-flex items-center space-x-2 px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold transition"
               >
                 <span>📍</span>
-                <span>Get Directions on Map</span>
+                <span>{translations.getDirections}</span>
               </a>
             </div>
             <div className="lg:col-span-3 h-36 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 relative flex items-center justify-center">
               <div className="text-slate-500 font-semibold text-xs flex items-center gap-2">
                 <MapPin size={16} className="text-blue-600" />
-                Bahir Dar University - Main Campus Support Center
+                {translations.mapSupportCenter}
               </div>
             </div>
           </div>
@@ -498,7 +479,7 @@ export default function Contact() {
         <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-start space-x-3 text-xs text-amber-900">
           <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
           <p>
-            <strong className="font-bold">Important Notice:</strong> For urgent clearance holds or emergency department sign-offs, please contact the responsible focal person directly during working hours or submit your issue through the support form[cite: 2].
+            <strong className="font-bold">{translations.importantNotice}</strong> {translations.importantNoticeDescription}
           </p>
         </div>
 
@@ -507,7 +488,7 @@ export default function Contact() {
       {/* FOOTER SECTION WITH BACK BUTTON */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-slate-200 flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">
-          © {new Date().getFullYear()} Bahir Dar University. All rights reserved.
+          © {new Date().getFullYear()} {translations.copyright}
         </p>
 
        

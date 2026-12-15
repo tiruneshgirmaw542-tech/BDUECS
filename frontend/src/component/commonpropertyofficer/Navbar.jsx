@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/authContext";
+import PreferenceControls from "../PreferenceControls.jsx";
+import { useApp } from "../../context/AppContext.jsx";
 
 const Navbar = ({ onOpenLogout }) => {
   const { user } = useAuth();
+  const { translateMenuLabel, t } = useApp();
   const profileImage = user?.profileImage;
   const profileImageUrl = profileImage
     ? profileImage.startsWith("data:") || /^https?:\/\//i.test(profileImage)
@@ -24,7 +27,7 @@ const Navbar = ({ onOpenLogout }) => {
           <img src="/src/assets/bdu-logo.png" alt="BDU Logo" className="w-10 h-10" />
           <div>
             <p className="text-sm md:text-base font-extrabold tracking-wider text-amber-400 uppercase">
-              BDU Employee Clearance System
+              {t.universityName} {translateMenuLabel('Employee Clearance System')}
             </p>
           </div>
         </div>
@@ -33,12 +36,13 @@ const Navbar = ({ onOpenLogout }) => {
         <div>
           {/* 🟢 ሎጊን ብሎ የገባውን ዩዘር ስም (user?.name) እዚህ እንዲያሳይ ተደርጓል */}
           <h1 className="text-lg font-bold text-cyan-300">
-            Welcome, {user?.name || "Property Officer"}
+            {translateMenuLabel('Welcome')}, {user?.name || "Property Officer"}
           </h1>
         </div>
 
         {/* User Info & Actions */}
         <div className="flex items-center space-x-4">
+          <PreferenceControls />
           <div className="text-right hidden sm:block">
             <span className="text-[10px] bg-emerald-900 text-cyan-200 border border-emerald-700 px-2 py-0.5 rounded-full font-mono">
               {user?.role || "Property Department"}
@@ -61,10 +65,10 @@ const Navbar = ({ onOpenLogout }) => {
           <button
             onClick={onOpenLogout}
             className="text-xs text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 px-3 py-1.5 rounded transition flex items-center gap-1.5"
-            title="Logout"
+            title={translateMenuLabel('Logout')}
           >
             <span>🚪</span>
-            <span className="hidden md:inline">Logout</span>
+            <span className="hidden md:inline">{t.ui.common.logout}</span>
           </button>
         </div>
       </div>

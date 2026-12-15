@@ -12,6 +12,7 @@ import {
   Bell,
   ShieldCheck,
 } from 'lucide-react';
+import { useApp } from '../context/AppContext.jsx';
 
 const navItems = [
   { 
@@ -73,6 +74,7 @@ const navItems = [
 ];
 
 const AdminSidebar = ({ isOpen, onClose }) => {
+  const { translateMenuLabel } = useApp();
   const location = useLocation();
   const [collapsed] = useState(false);
   const [pendingClearances, setPendingClearances] = useState(0);
@@ -139,7 +141,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
                 
                 {!collapsed && (
                   <>
-                    <span className="flex-1">{item.name}</span>
+                    <span className="flex-1">{translateMenuLabel(item.name)}</span>
                     {item.name === 'Clearance Requests' && pendingClearances > 0 && (
                       <span className="px-2 py-0.5 bg-red-500/20 border border-red-500/50 rounded-full text-xs font-bold text-red-400">
                         {pendingClearances}

@@ -9,8 +9,10 @@ import {
   FileText,
   User,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 const Sidebar = () => {
+  const { translateMenuLabel } = useApp();
 
   const menuItems = [
     { name: 'Dashboard', path: '/dept-head/dashboard', icon: LayoutDashboard },
@@ -49,7 +51,7 @@ const Sidebar = () => {
                 }
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.name}</span>
+                <span>{translateMenuLabel(item.name)}</span>
               </NavLink>
             );
           })}

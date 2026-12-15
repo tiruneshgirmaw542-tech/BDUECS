@@ -10,8 +10,10 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 const ICTSidebar = ({ collapsed, mobileOpen, onClose }) => {
+  const { translateMenuLabel } = useApp();
   const location = useLocation();
 
   const menuItems = [
@@ -32,7 +34,7 @@ const ICTSidebar = ({ collapsed, mobileOpen, onClose }) => {
       {mobileOpen && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-30 bg-slate-950/50 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-800 bg-slate-950 text-slate-100 transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-full lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-20' : 'lg:w-64'}`}>
       <div className="flex items-center justify-between border-b border-slate-800 px-4 py-4 lg:hidden">
-        <span className="text-sm font-bold tracking-wide text-white">ICT WORKSPACE</span>
+        <span className="text-sm font-bold tracking-wide text-white">{translateMenuLabel('ICT Workspace')}</span>
         <button onClick={onClose} aria-label="Close navigation" className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"><X size={18} /></button>
       </div>
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
@@ -53,7 +55,7 @@ const ICTSidebar = ({ collapsed, mobileOpen, onClose }) => {
               }`}
             >
               {item.icon}
-              <span className={collapsed ? 'lg:hidden' : ''}>{item.name.trim()}</span>
+              <span className={collapsed ? 'lg:hidden' : ''}>{translateMenuLabel(item.name)}</span>
             </Link>
           );
         })}

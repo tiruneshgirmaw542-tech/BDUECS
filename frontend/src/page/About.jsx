@@ -18,17 +18,20 @@ import {
   BarChart3
 } from 'lucide-react';
 import Footer from '../component/footer.jsx';
+import { useApp } from '../context/AppContext.jsx';
 
 // Local image import ከassets ፎልደር
 import bduBuildingImg from '../assets/image3.png';
 
 export default function AboutUsSection() {
   const navigate = useNavigate();
+  const { t } = useApp();
+  const translations = t.about;
 
   // የላይኛው 4 ካርዶች Active State (ነባሪ የመጀመሪያው ንቁ እንዲሆን 0 ተሰጥቷል)
   const [activeTopCard, setActiveTopCard] = useState(0);
   const [stats, setStats] = useState(null);
-  const [statsError, setStatsError] = useState('');
+  const [statsError, setStatsError] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -42,7 +45,7 @@ export default function AboutUsSection() {
       })
       .catch((error) => {
         console.error('Failed to load About page statistics:', error);
-        if (isMounted) setStatsError('Live statistics are unavailable right now.');
+        if (isMounted) setStatsError(true);
       });
 
     return () => {
@@ -58,8 +61,6 @@ export default function AboutUsSection() {
     {
       id: 0,
       icon: <Settings size={20} />,
-      title: "Centralized & Automated",
-      description: "Eliminates manual paperwork and signature delays.",
       bgColor: "bg-blue-100",
       textColor: "text-blue-600",
       path: "/instructions"
@@ -67,8 +68,6 @@ export default function AboutUsSection() {
     {
       id: 1,
       icon: <Clock size={20} />,
-      title: "Real-time Status Tracking",
-      description: "Track clearance progress live across departments.",
       bgColor: "bg-amber-100",
       textColor: "text-amber-700",
       path: "/home#clearance-status-tracking"
@@ -76,8 +75,6 @@ export default function AboutUsSection() {
     {
       id: 2,
       icon: <Shield size={20} />,
-      title: "Secure & Role-Based",
-      description: "Protected logs ensuring privacy & accountability.",
       bgColor: "bg-emerald-100",
       textColor: "text-emerald-700",
       path: "/login"
@@ -85,8 +82,6 @@ export default function AboutUsSection() {
     {
       id: 3,
       icon: <Zap size={20} />,
-      title: "Fast & Transparent",
-      description: "Accelerates property returns and final HR release.",
       bgColor: "bg-purple-100",
       textColor: "text-purple-700",
       path: "/login"
@@ -98,8 +93,6 @@ export default function AboutUsSection() {
     {
       id: 0,
       icon: <UserCheck size={26} />,
-      title: "User Friendly",
-      description: "Intuitive portal for academic staff and clearance managers.",
       hoverBorder: "hover:border-blue-300",
       iconBg: "bg-blue-50",
       iconColor: "text-blue-600",
@@ -108,8 +101,6 @@ export default function AboutUsSection() {
     {
       id: 1,
       icon: <ShieldCheck size={26} />,
-      title: "Secure & Audit-Ready",
-      description: "Encrypted database access with full activity history logs.",
       hoverBorder: "hover:border-emerald-300",
       iconBg: "bg-emerald-50",
       iconColor: "text-emerald-600",
@@ -118,8 +109,6 @@ export default function AboutUsSection() {
     {
       id: 2,
       icon: <Clock size={26} />,
-      title: "Time Saving",
-      description: "Automated sign-off routing cuts processing time by 70%.",
       hoverBorder: "hover:border-amber-300",
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
@@ -128,8 +117,6 @@ export default function AboutUsSection() {
     {
       id: 3,
       icon: <FileCheck size={26} />,
-      title: "100% Paperless",
-      description: "Digital clearance requests, approvals, and certificates.",
       hoverBorder: "hover:border-purple-300",
       iconBg: "bg-purple-50",
       iconColor: "text-purple-600",
@@ -138,8 +125,6 @@ export default function AboutUsSection() {
     {
       id: 4,
       icon: <BarChart3 size={26} />,
-      title: "Live Analytics",
-      description: "Real-time dashboard metrics for University Management.",
       hoverBorder: "hover:border-teal-300",
       iconBg: "bg-teal-50",
       iconColor: "text-teal-600",
@@ -160,16 +145,16 @@ export default function AboutUsSection() {
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
                   <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-                  Bahir Dar University Offboarding Ecosystem
+                  {translations.badge}
                 </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                  Employee Clearance <br />
-                  <span className="text-blue-600">Management System</span>
+                  {translations.titleLineOne} <br />
+                  <span className="text-blue-600">{translations.titleLineTwo}</span>
                 </h1>
               </div>
 
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
-                The Employee Clearance Management System is an institutional digital platform designed to automate, monitor, and streamline the employee exit process across all faculties, institutes, and administrative directorates of Bahir Dar University.
+                {translations.description}
               </p>
 
               {/* FEATURES LIST - 2 COLUMN GRID (Active & Interactive) */}
@@ -198,8 +183,8 @@ export default function AboutUsSection() {
                         {item.icon}
                       </div>
                       <div>
-                        <h4 className={`text-sm font-bold transition-colors ${isActive ? "text-[#001731]" : "text-slate-900"}`}>{item.title}</h4>
-                        <p className="text-xs text-slate-600 mt-0.5">{item.description}</p>
+                        <h4 className={`text-sm font-bold transition-colors ${isActive ? "text-[#001731]" : "text-slate-900"}`}>{translations.topFeatures[item.id].title}</h4>
+                        <p className="text-xs text-slate-600 mt-0.5">{translations.topFeatures[item.id].description}</p>
                       </div>
                     </motion.div>
                   );
@@ -212,7 +197,7 @@ export default function AboutUsSection() {
               <div className="w-full h-full rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-slate-100">
                 <img 
                   src={bduBuildingImg} 
-                  alt="Bahir Dar University Building" 
+                  alt={translations.images.building}
                   className="w-full h-full object-cover object-center"
                 />
               </div>
@@ -231,7 +216,7 @@ export default function AboutUsSection() {
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">{stats ? stats.totalStaff.toLocaleString() : '—'}</h3>
-                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Total Staff</p>
+                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{translations.stats.totalStaff}</p>
                 </div>
               </div>
 
@@ -241,7 +226,7 @@ export default function AboutUsSection() {
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">{stats ? stats.pending.toLocaleString() : '—'}</h3>
-                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Pending</p>
+                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{translations.stats.pending}</p>
                 </div>
               </div>
 
@@ -251,7 +236,7 @@ export default function AboutUsSection() {
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">{stats ? stats.completed.toLocaleString() : '—'}</h3>
-                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Completed</p>
+                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{translations.stats.completed}</p>
                 </div>
               </div>
 
@@ -261,27 +246,27 @@ export default function AboutUsSection() {
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">{stats ? `${stats.efficiencyRate}%` : '—'}</h3>
-                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Efficiency Rate</p>
+                  <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{translations.stats.efficiencyRate}</p>
                 </div>
               </div>
             </div>
 
             {statsError && (
               <p className="lg:col-span-12 text-sm text-red-600" role="alert">
-                {statsError}
+                {translations.stats.unavailable}
               </p>
             )}
 
             {/* THUMBNAIL IMAGES */}
             <div className="lg:col-span-4 grid grid-cols-3 gap-3">
               <div className="h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
-                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=400&q=80" alt="Office Meeting" className="w-full h-full object-cover" />
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=400&q=80" alt={translations.images.officeMeeting} className="w-full h-full object-cover" />
               </div>
               <div className="h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
-                <img src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=400&q=80" alt="University Campus" className="w-full h-full object-cover" />
+                <img src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=400&q=80" alt={translations.images.universityCampus} className="w-full h-full object-cover" />
               </div>
               <div className="h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
-                <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=400&q=80" alt="Teamwork" className="w-full h-full object-cover" />
+                <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=400&q=80" alt={translations.images.teamwork} className="w-full h-full object-cover" />
               </div>
             </div>
 
@@ -293,7 +278,7 @@ export default function AboutUsSection() {
         <div className="text-center space-y-6">
           <div className="inline-flex flex-col items-center">
             <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-wider text-slate-900">
-              Why Choose Our System?
+              {translations.whyChooseTitle}
             </h2>
             <div className="flex items-center gap-3 mt-2">
               <div className="h-[2px] w-12 bg-blue-600"></div>
@@ -327,9 +312,9 @@ export default function AboutUsSection() {
                   <div className={`p-3.5 rounded-2xl transition-colors ${isActive ? "bg-[#FFD700] text-[#001731]" : `${item.iconBg} ${item.iconColor}`}`}>
                     {item.icon}
                   </div>
-                  <h3 className={`text-base font-bold transition-colors ${isActive ? "text-[#001731]" : "text-slate-900"}`}>{item.title}</h3>
+                  <h3 className={`text-base font-bold transition-colors ${isActive ? "text-[#001731]" : "text-slate-900"}`}>{translations.advantages[item.id].title}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    {item.description}
+                    {translations.advantages[item.id].description}
                   </p>
                 </motion.div>
               );
@@ -342,7 +327,7 @@ export default function AboutUsSection() {
       {/* --- FOOTER / BACK TO HOME BUTTON SECTION --- */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-slate-200 flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">
-          © {new Date().getFullYear()} Bahir Dar University. All rights reserved.
+          © {new Date().getFullYear()} {translations.copyright}
         </p>
       </div>
 

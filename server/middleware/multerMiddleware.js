@@ -35,6 +35,11 @@ const fileFilter = (req, file, cb) => {
   const extension = path.extname(file.originalname).toLowerCase();
   const expectedMimeTypes = allowedTypes[extension];
 
+  if (file.fieldname === "document" && ![".pdf", ".jpg", ".jpeg", ".png"].includes(extension)) {
+    cb(new Error("Unsupported file type. Use PDF, JPG, or PNG."));
+    return;
+  }
+
   if (file.fieldname === "profilePhoto" && mimetype.startsWith("image/")) {
     return cb(null, true);
   }
@@ -51,3 +56,31 @@ export const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter: fileFilter,
 });
+
+const clearanceDocumentMimeTypes = {
+  ".pdf": ["application/pdf"],
+  ".jpg": ["image/jpeg", "image/jpg"],
+  ".jpeg": ["image/jpeg", "image/jpg"],
+  ".png": ["image/png"],
+};
+
+const clearanceDocumentFileFilter = (_req, file, cb) => {
+  const extension = path.extname(file.originalname).toLowerCase();
+  const allowedMimeTypes = clearanceDocumentMimeTypes[extension];
+
+  if (allowedMimeTypes?.includes(file.mimetype)) {
+    cb(null, true);
+    return;
+  }
+
+  cb(new Error("Unsupported file type. Use PDF, JPG, or PNG."));
+};
+
+export const clearanceDocumentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 2 },
+  fileFilter: clearanceDocumentFileFilter,
+}).fields([
+  { name: "resignationLetter", maxCount: 1 },
+  { name: "supportingDocument", maxCount: 1 },
+]);

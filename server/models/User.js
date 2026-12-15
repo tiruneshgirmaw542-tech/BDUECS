@@ -31,6 +31,13 @@ const userSchema = new mongoose.Schema(
     lastLogin: { type: Date, default: null },
     failedLoginAttempts: { type: Number, default: 0 },
     lockedUntil: { type: Date, default: null },
+    passwordResetOtpHash: { type: String, default: null, select: false },
+    passwordResetOtpExpires: { type: Date, default: null, select: false },
+    passwordResetOtpAttempts: { type: Number, default: 0, select: false },
+    passwordResetOtpRequestedAt: { type: Date, default: null, select: false },
+    passwordResetGrantHash: { type: String, default: null, select: false },
+    passwordResetGrantExpires: { type: Date, default: null, select: false },
+    authTokenVersion: { type: Number, default: 0, select: false },
   },
   { timestamps: true }
 );

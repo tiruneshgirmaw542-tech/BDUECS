@@ -1,7 +1,9 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { useApp } from "../../context/AppContext.jsx";
 
 const Sidebar = () => {
+  const { translateMenuLabel } = useApp();
   const navItems = [
     { label: "Dashboard", path: "/property/dashboard", icon: "📊" },
     { label: "Clearance Requests", path: "/property/requests/all", icon: "📋" },
@@ -34,7 +36,7 @@ const Sidebar = () => {
               }
             >
               <span className="text-base">{item.icon}</span>
-              <span>{item.label}</span>
+              <span>{translateMenuLabel(item.label)}</span>
             </NavLink>
           ))}
         </nav>

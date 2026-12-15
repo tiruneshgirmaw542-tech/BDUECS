@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/authContext.jsx";
-import { AppProvider } from "./context/AppContext.jsx";
+import { AppProvider, useApp } from "./context/AppContext.jsx";
 
 // Public Pages Imports
 import HomeNavbar from "./component/Navbar.jsx";
@@ -11,6 +11,7 @@ import Services from "./page/Services";
 import Instruction from "./page/Instruction";
 import Contact from "./page/Contact";
 import Login from "./page/Login";
+import ForgotPassword from "./page/ForgotPassword.jsx";
 import Footer from "./component/footer.jsx";
 import ClearanceDetails from "./page/ClearanceDetails.jsx";
 
@@ -90,6 +91,18 @@ import SportNotifications from "./page/sportOfficer/notifcation.jsx";
 import SportReport from "./page/sportOfficer/report.jsx";
 import SportClearanceHistory from "./page/sportOfficer/SportClearanceHistory.jsx";
 import SportMyProfile from "./page/sportOfficer/SportmyProfile.jsx";
+
+import ResearchLayout from "./page/researchOfficer/ResearchLayout.jsx";
+import ResearchDashboard from "./page/researchOfficer/ResearchDashboard.jsx";
+import ResearchWorkspace from "./page/researchOfficer/ResearchWorkspace.jsx";
+import ResearchPublications from "./page/researchOfficer/ResearchPublications.jsx";
+import PartnershipManagement from "./page/researchOfficer/PartnershipManagement.jsx";
+import ResearchEquipmentManagement from "./page/researchOfficer/ResearchEquipmentManagement.jsx";
+import ResearchClearanceRequests from "./page/researchOfficer/ResearchClearanceRequests.jsx";
+import ResearchNotifications from "./page/researchOfficer/ResearchNotifications.jsx";
+import ResearchReports from "./page/researchOfficer/ResearchReports.jsx";
+import ResearchClearanceHistory from "./page/researchOfficer/ResearchClearanceHistory.jsx";
+import ResearchProfile from "./page/researchOfficer/ResearchProfile.jsx";
 
 // ICT Officer Dashboard Imports
 import ICTDashboard from "./page/ictOfficer/ICTDashboard.jsx";
@@ -264,6 +277,9 @@ const normalizeRole = (role) => {
     sport: "sport_officer",
     sportofficer: "sport_officer",
     sport_officer: "sport_officer",
+    researchcommunityengagementofficer: "research_community_engagement_officer",
+    researchcommunityengagementdirectorate: "research_community_engagement_officer",
+    research_community_engagement_officer: "research_community_engagement_officer",
     library: "library_officer",
     libraryofficer: "library_officer",
     library_officer: "library_officer",
@@ -303,6 +319,8 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
 
 function MainLayout() {
   const location = useLocation();
+  const { user } = useAuth();
+  const { lang, darkMode } = useApp();
 
   const dashboardPaths = [
     "/employee-dashboard",
@@ -328,6 +346,8 @@ function MainLayout() {
     "/ict-officer",
     "/academic-dashboard",
     "/sport-dashboard",
+    "/research-dashboard",
+    "/research-community",
     "/hr-dashboard"
   ];
 
@@ -342,6 +362,8 @@ function MainLayout() {
     location.pathname.startsWith("/property-dashboard") ||
     location.pathname.startsWith("/ict-officer") ||
     location.pathname.startsWith("/sport-dashboard") ||
+    location.pathname.startsWith("/research-dashboard") ||
+    location.pathname.startsWith("/research-community") ||
     dashboardPaths.some((path) => location.pathname.startsWith(path));
 
   const showDashboardFooter = location.pathname.startsWith("/finance");
@@ -350,7 +372,7 @@ function MainLayout() {
   const showPublicNavbar = !isDashboardRoute;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col" data-language={lang} data-theme={darkMode ? "dark" : "light"}>
       {showPublicNavbar && <HomeNavbar />}
 
       <div className="flex-grow">
@@ -362,6 +384,8 @@ function MainLayout() {
           <Route path="/instructions" element={<Instruction />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<Navigate to="/forgot-password" replace />} />
           <Route path="/clearance/:type" element={<ClearanceDetails />} />
 
           {/* Admin Dashboard Routes */}
@@ -505,6 +529,49 @@ function MainLayout() {
             <Route path="profile" element={<SportMyProfile />} />
           </Route>
 
+          {/* Research and Community Engagement Directorate Routes */}
+          <Route
+            path="/research-dashboard/*"
+            element={
+              <ProtectedRoute allowedRoles={["research_community_engagement_officer", "researchcommunityengagementofficer", "admin"]}>
+                <ResearchLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ResearchDashboard />} />
+            <Route path="clearances" element={<ResearchClearanceRequests />} />
+            <Route path="projects" element={<ResearchWorkspace resource="projects" />} />
+            <Route path="community" element={<ResearchWorkspace resource="community-engagement" />} />
+            <Route path="publications" element={<ResearchPublications />} />
+            <Route path="partnerships" element={<PartnershipManagement />} />
+            <Route path="equipment" element={<ResearchEquipmentManagement />} />
+            <Route path="notifications" element={<ResearchNotifications />} />
+            <Route path="reports" element={<ResearchReports />} />
+            <Route path="history" element={<ResearchClearanceHistory />} />
+            <Route path="profile" element={<ResearchProfile />} />
+          </Route>
+
+          <Route
+            path="/research-community/*"
+            element={
+              <ProtectedRoute allowedRoles={["research_community_engagement_officer", "researchcommunityengagementofficer", "admin"]}>
+                <ResearchLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ResearchDashboard />} />
+            <Route path="clearances" element={<ResearchClearanceRequests />} />
+            <Route path="projects" element={<ResearchWorkspace resource="projects" />} />
+            <Route path="community-engagement" element={<ResearchWorkspace resource="community-engagement" />} />
+            <Route path="publications" element={<ResearchPublications />} />
+            <Route path="partnerships" element={<PartnershipManagement />} />
+            <Route path="equipment" element={<ResearchEquipmentManagement />} />
+            <Route path="notifications" element={<ResearchNotifications />} />
+            <Route path="reports" element={<ResearchReports />} />
+            <Route path="history" element={<ResearchClearanceHistory />} />
+            <Route path="profile" element={<ResearchProfile />} />
+          </Route>
+
           {/* Department Head Nested Routes */}
           <Route
             path="/dept-head/*"
@@ -580,7 +647,7 @@ function MainLayout() {
       </div>
 
       {(showDashboardFooter || showHomeFooter) && <Footer />}
-      {isLoginRoute && <AssistantChat />}
+      {(isLoginRoute || (isDashboardRoute && user)) && <AssistantChat />}
     </div>
   );
 }

@@ -52,3 +52,82 @@ body,
 		animation: none;
 	}
 }
+
+html[lang="am"] body,
+html[lang="am"] button,
+html[lang="am"] input,
+html[lang="am"] select,
+html[lang="am"] textarea {
+	font-family: "Noto Sans Ethiopic", Nyala, Ebrima, sans-serif;
+}
+
+.dark body,
+.dark #root {
+	background-color: #0f172a;
+	color: #e2e8f0;
+}
+
+.dark [class~="bg-white"],
+.dark [class~="bg-slate-50"],
+.dark [class~="bg-gray-50"] {
+	background-color: #1e293b;
+}
+
+.dark [class~="bg-[#eef3f8]"],
+.dark [class~="bg-[#f8fafc]"],
+.dark [class~="bg-[#f1f5f9]"] {
+	background-color: #0f172a;
+}
+
+.dark [class~="bg-slate-100"],
+.dark [class~="bg-gray-100"],
+.dark [class~="bg-slate-200"],
+.dark [class~="bg-gray-200"] {
+	background-color: #334155;
+}
+
+.dark [class~="text-slate-900"],
+.dark [class~="text-slate-800"],
+.dark [class~="text-gray-900"],
+.dark [class~="text-gray-800"] {
+	color: #f1f5f9;
+}
+
+.dark [class~="text-slate-700"],
+.dark [class~="text-slate-600"],
+.dark [class~="text-gray-700"],
+.dark [class~="text-gray-600"] {
+	color: #cbd5e1;
+}
+
+.dark [class~="border-slate-100"],
+.dark [class~="border-slate-200"],
+.dark [class~="border-slate-300"],
+.dark [class~="border-gray-100"],
+.dark [class~="border-gray-200"],
+.dark [class~="border-gray-300"] {
+	border-color: #475569;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+	background-color: #1e293b;
+	color: #f1f5f9;
+	border-color: #475569;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+	color: #94a3b8;
+}
+
+.dark table tbody tr {
+	background-color: #1e293b;
+	color: #e2e8f0;
+}
+
+.dark table thead tr {
+	background-color: #0f172a;
+	color: #f1f5f9;
+}

@@ -10,8 +10,10 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
+  const { translateMenuLabel } = useApp();
   // Excluded "Rejected Requests" and "Completed Requests" as specified
   const navItems = [
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
@@ -76,7 +78,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
                   <span className="transition-transform group-hover:scale-110">
                     {item.icon}
                   </span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{translateMenuLabel(item.label)}</span>
                 </div>
                 {item.badge && (
                   <span className="px-1.5 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full shadow-sm shadow-rose-500/30">

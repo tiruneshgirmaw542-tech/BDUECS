@@ -7,13 +7,16 @@ import {
   LogOut,
   Menu,
 } from 'lucide-react';
+import PreferenceControls from './PreferenceControls.jsx';
+import { useApp } from '../context/AppContext.jsx';
 
 const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { translateMenuLabel, t } = useApp();
   const displayName = user?.name || user?.fullName || user?.username || 'Admin';
   const displayId = user?.employeeId || user?.empId || user?.username || 'Admin';
-  const roleLabel = user?.role ? String(user.role).replaceAll('_', ' ') : 'Admin';
+  const roleLabel = user?.role ? translateMenuLabel(String(user.role).replaceAll('_', ' ')) : t.ui.menu.admin;
   const profileImage = user?.profileImage;
   const profileImageSrc = profileImage
     ? /^(https?:|data:)/i.test(profileImage)
@@ -88,19 +91,20 @@ const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
             <Menu className="w-6 h-6" />
           </button>
           
-          <div className="flex min-w-0 items-center gap-2.5"><img src="/src/assets/bdu-logo.png" alt="Bahir Dar University" className="h-9 w-9 shrink-0 object-contain" /><div className="min-w-0"><h1 className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wide text-white sm:text-sm">Bahir Dar University</h1><p className="mt-0.5 hidden text-[9px] uppercase tracking-wider text-emerald-100 sm:block">Employee Clearance System</p></div></div>
+          <div className="flex min-w-0 items-center gap-2.5"><img src="/src/assets/bdu-logo.png" alt="Bahir Dar University" className="h-9 w-9 shrink-0 object-contain" /><div className="min-w-0"><h1 className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wide text-white sm:text-sm">{t.universityName}</h1><p className="mt-0.5 hidden text-[9px] uppercase tracking-wider text-emerald-100 sm:block">{translateMenuLabel('Employee Clearance System')}</p></div></div>
         </div>
 
         {/* Center Welcome Text */}
-        <div className="hidden justify-center md:flex"><p className="text-sm font-bold tracking-wider uppercase text-emerald-50">Welcome, {displayName}</p></div>
+        <div className="hidden justify-center md:flex"><p className="text-sm font-bold tracking-wider uppercase text-emerald-50">{translateMenuLabel('Welcome')}, {displayName}</p></div>
 
         {/* Right Section - Notifications, User Info & Logout Button */}
         <div className="flex items-center justify-end gap-2 sm:gap-3">
+          <PreferenceControls />
           
           {/* System Status Indicator */}
           <div className="hidden items-center gap-2 rounded-full border border-emerald-500 bg-emerald-800/80 px-3 py-1 sm:flex">
             <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            <span className="text-xs font-medium text-emerald-50">Live</span>
+            <span className="text-xs font-medium text-emerald-50">{translateMenuLabel('Live')}</span>
           </div>
 
           {/* Notifications Dropdown */}
@@ -108,7 +112,7 @@ const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
             <button
               onClick={() => setNotificationOpen(!notificationOpen)}
               className="relative rounded-full p-2 text-emerald-100 transition hover:bg-emerald-800 hover:text-white"
-              aria-label="Notifications"
+              aria-label={translateMenuLabel('Open notifications')}
             >
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[9px] text-white">{unreadCount}</span>}
@@ -119,7 +123,7 @@ const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
                 <div className="bg-gradient-to-r from-emerald-700 to-emerald-800 px-4 py-3">
                   <h3 className="text-white font-semibold flex items-center gap-2 text-sm">
                     <Bell className="w-4 h-4" />
-                    Live Alerts
+                    {translateMenuLabel('Live Alerts')}
                   </h3>
                 </div>
                 <div className="max-h-96 overflow-y-auto">
@@ -134,10 +138,10 @@ const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
                       <p className="text-[10px] text-slate-400 mt-1">{new Date(notif.createdAt).toLocaleString()}</p>
                     </div>
                   ))}
-                  {!notifications.length && <p className="px-4 py-6 text-center text-xs text-slate-500">No notifications yet.</p>}
+                  {!notifications.length && <p className="px-4 py-6 text-center text-xs text-slate-500">{t.ui.common.noNotifications}</p>}
                 </div>
                 <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-center">
-                  <button type="button" onClick={() => { setNotificationOpen(false); navigate('/admin-dashboard/notifications'); }} className="text-xs font-medium text-emerald-700 hover:underline">View all notifications -&gt;</button>
+                  <button type="button" onClick={() => { setNotificationOpen(false); navigate('/admin-dashboard/notifications'); }} className="text-xs font-medium text-emerald-700 hover:underline">{t.ui.common.viewAllNotifications} -&gt;</button>
                 </div>
               </div>
             )}
@@ -154,8 +158,8 @@ const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
             type="button"
             onClick={() => navigate('/admin-dashboard/profile')}
             className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-emerald-200 bg-emerald-800 text-sm font-bold text-white shadow-sm transition hover:border-white"
-            aria-label="Open admin profile"
-            title="Admin profile"
+            aria-label={translateMenuLabel('Open admin profile')}
+            title={translateMenuLabel('Admin profile')}
           >
             {profileImageSrc ? (
               <img src={profileImageSrc} alt={displayName} className="h-full w-full object-cover" />
@@ -168,10 +172,10 @@ const AdminNavbar = ({ setSidebarOpen, onOpenLogoutModal }) => {
           <button
             onClick={onOpenLogoutModal || logout}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-md text-xs font-medium transition shadow-sm"
-            title="Logout"
+            title={translateMenuLabel('Logout')}
           >
             <LogOut size={16} />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="hidden sm:inline">{t.ui.common.logout}</span>
           </button>
 
         </div>

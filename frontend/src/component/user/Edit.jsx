@@ -112,6 +112,7 @@ const Edit = () => {
                   <option value="property">Property</option>
                   
            <option value="Academic">Academic</option>
+           <option value="research_community_engagement_officer">Research and Community Engagement Directorate</option>
           </select>
         </div>
 

@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
+export const isTokenVersionCurrent = (tokenVersion, currentVersion) =>
+  (tokenVersion || 0) === (currentVersion || 0);
+
 const verifyUser = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -23,11 +26,15 @@ const verifyUser = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_KEY);
 
     // 3. ተጠቃሚውን ከ Database መፈለግ
-    const user = await User.findById(decoded._id).select("-password");
+    const user = await User.findById(decoded._id).select("-password +authTokenVersion");
     if (!user) {
       return res
         .status(404)
         .json({ success: false, error: "User Not Found" });
+    }
+
+    if (!isTokenVersionCurrent(decoded.tokenVersion, user.authTokenVersion)) {
+      return res.status(401).json({ success: false, error: "Invalid or expired token" });
     }
 
     if (user.status !== "ACTIVE" && user.status !== "Active") {

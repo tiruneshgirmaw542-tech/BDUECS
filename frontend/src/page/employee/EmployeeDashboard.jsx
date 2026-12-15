@@ -5,6 +5,7 @@ import Sidebar from '../../component/employeecommon/Sidebar.jsx';
 import Navbar from '../../component/employeecommon/Navbar.jsx';
 import API from '../../utils/api';
 import { displayClearanceStatus } from '../../utils/clearanceStatus.js';
+import { useApp } from '../../context/AppContext.jsx';
 import {
   CheckCircle2,
   Clock,
@@ -41,6 +42,7 @@ const fallbackDepartments = [
 
 const EmployeeDashboard = () => {
   const { user, logout } = useAuth();
+  const { translateMenuLabel } = useApp();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dashboard, setDashboard] = useState({
@@ -190,7 +192,7 @@ const EmployeeDashboard = () => {
           <div className="max-w-7xl mx-auto space-y-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-[2rem] border border-slate-200 shadow-xl">
               <div>
-                <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Employee Clearance Overview</h1>
+                <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">{translateMenuLabel('Employee Clearance Overview')}</h1>
                 <p className="text-slate-500 text-sm mt-2 max-w-2xl">
                   Monitor your clearance progress across university departments with up-to-date status and next steps.
                 </p>

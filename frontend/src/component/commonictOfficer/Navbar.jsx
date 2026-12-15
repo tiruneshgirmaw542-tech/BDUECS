@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/authContext.jsx";
+import PreferenceControls from "../PreferenceControls.jsx";
+import { useApp } from "../../context/AppContext.jsx";
 
 const resolveProfileImageUrl = (value) => {
   if (!value) return "";
@@ -12,6 +14,7 @@ const resolveProfileImageUrl = (value) => {
 const Navbar = ({ user: propUser }) => {
   const navigate = useNavigate();
   const { user: authUser } = useAuth();
+  const { translateMenuLabel, t } = useApp();
   const user = propUser || authUser;
   const profileImageUrl = resolveProfileImageUrl(user?.profileImage);
   const [imageError, setImageError] = useState(false);
@@ -28,11 +31,12 @@ const Navbar = ({ user: propUser }) => {
           <img src="/src/assets/bdu-logo.png" alt="BDU Logo" className="w-10 h-10" />
           <div>
             <h1 className="text-sm md:text-base font-extrabold tracking-wider text-amber-400 uppercase">
-              BDU Employee Clearance System
+              {t.universityName} {translateMenuLabel('Employee Clearance System')}
             </h1>
           </div>
         </div>
         <div className="flex items-center space-x-4">
+          <PreferenceControls />
           {/* 🟢 የተጠቃሚው ስም እና ሮል ከ ዳታ/ሎካል ስቶሬጅ የሚመጣበት */}
           <div className="text-right">
             <span className="block text-sm font-semibold text-white">{user?.name || "ICT Officer"}</span>
@@ -59,7 +63,7 @@ const Navbar = ({ user: propUser }) => {
             }}
             className="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded font-medium transition"
           >
-            Logout
+            {t.ui.common.logout}
           </button>
         </div>
       </div>

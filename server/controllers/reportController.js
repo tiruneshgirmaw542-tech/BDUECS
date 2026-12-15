@@ -286,9 +286,19 @@ export const sendAcademicReportToHr = async (req, res) => {
       return res.status(404).json({ success: false, message: 'No active HR officer account was found.' });
     }
 
+    const reportTypeForStorage = [
+      'Employee Report',
+      'Clearance Report',
+      'Department Report',
+      'Asset Report',
+      'Monthly Report',
+      'Research Report',
+      'System Activity Report',
+    ].includes(reportTitle) ? reportTitle : 'Clearance Report';
+
     const report = await Report.create({
       reportName: `${reportTitle} - ${new Date().toLocaleDateString('en-US')}`,
-      reportType: ['Employee Report', 'Clearance Report', 'Department Report', 'Asset Report', 'System Activity Report', 'Monthly Report'].includes(reportTitle) ? reportTitle : 'Clearance Report',
+      reportType: reportTypeForStorage,
       generatedBy: req.user._id,
       details: { fromDate, toDate, reportData: reportData || {} },
     });

@@ -13,19 +13,8 @@ import {
 } from 'lucide-react';
 import API from '../utils/api.jsx';
 import bduLogo from '../assets/bdu-logo.png';
-
-const initialMessages = [
-  {
-    role: 'assistant',
-    content: 'ሰላም! እኔ የባህር ዳር ዩኒቨርሲቲ የእገዛ ረዳት ነኝ። ስለ ሲስተሙ ወይም ሌላ ጥያቄዎን ይጠይቁኝ።',
-  },
-];
-
-const suggestedQuestions = [
-  'How do I start a clearance request?',
-  'Which departments are active?',
-  'What should I do if I forgot my password?',
-];
+import { useApp } from '../context/AppContext.jsx';
+import { useAuth } from '../context/authContext.jsx';
 
 const renderAnswer = (answer) => answer.split('\n').map((line, index) => {
   const trimmedLine = line.trim();
@@ -42,10 +31,21 @@ const renderAnswer = (answer) => answer.split('\n').map((line, index) => {
   return <p key={`${index}-${trimmedLine}`}>{trimmedLine.replace(/^#{1,3}\s+/, '')}</p>;
 });
 
+const getSourceLabel = (source, language) => {
+  if (language === 'am') {
+    if (source === 'AI answer') return 'የሰው ሰራሽ ብልህነት መልስ';
+    if (source === 'System answer') return 'የስርዓት መልስ';
+  }
+  return source;
+};
+
 export default function AssistantChat() {
+  const { lang, t } = useApp();
+  const { user } = useAuth();
+  const chat = t.ui.chat;
   const [isOpen, setIsOpen] = useState(false);
   const [question, setQuestion] = useState('');
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, setMessages] = useState(() => [{ role: 'assistant', content: chat.welcome }]);
   const [isSending, setIsSending] = useState(false);
   const [isConfigured, setIsConfigured] = useState(null);
   const [serviceError, setServiceError] = useState('');
@@ -54,15 +54,43 @@ export default function AssistantChat() {
   const messageIdRef = useRef(0);
 
   useEffect(() => {
+    setMessages((current) => (
+      current.length === 1 && current[0].role === 'assistant'
+        ? [{ role: 'assistant', content: chat.welcome }]
+        : current
+    ));
+  }, [chat.welcome]);
+
+  useEffect(() => {
+    if (!user?._id) return undefined;
+    let active = true;
+    API.get('/assistant/dashboard/history')
+      .then(({ data }) => {
+        if (!active || !Array.isArray(data.messages)) return;
+        setMessages(data.messages.length
+          ? data.messages
+          : [{ role: 'assistant', content: chat.welcome }]);
+      })
+      .catch((error) => {
+        if (active) {
+          setServiceError(error.response?.data?.error || chat.errors.connectionFailed);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?._id, chat.welcome, chat.errors.connectionFailed]);
+
+  useEffect(() => {
     API.get('/assistant/status', { timeout: 8000 })
       .then(({ data }) => {
         setIsConfigured(Boolean(data.configured));
-        if (!data.databaseConnected) setServiceError('The database is currently unavailable.');
+        if (!data.databaseConnected) setServiceError(chat.errors.databaseUnavailable);
       })
       .catch(() => {
-        setServiceError('Could not connect to the assistant service. Check that the backend is running.');
+        setServiceError(chat.errors.connectionFailed);
       });
-  }, []);
+  }, [chat.errors.connectionFailed, chat.errors.databaseUnavailable]);
 
   useEffect(() => {
     const container = messagesContainerRef.current;
@@ -99,12 +127,14 @@ export default function AssistantChat() {
 
     try {
       const { data } = await API.post(
-        '/assistant/ask',
-        { question: submittedQuestion, history: conversationHistory },
+        user?._id ? '/assistant/dashboard/ask' : '/assistant/ask',
+        user?._id
+          ? { question: submittedQuestion, language: lang }
+          : { question: submittedQuestion, history: conversationHistory, language: lang },
         { timeout: 30000 },
       );
       if (!data.success || typeof data.answer !== 'string' || !data.answer.trim()) {
-        throw new Error('The assistant returned an invalid answer. Please try again.');
+        throw new Error(chat.errors.invalidAnswer);
       }
       setMessages((current) => current.map((message) => (
         message.id === responseId
@@ -117,9 +147,19 @@ export default function AssistantChat() {
           : message
       )));
     } catch (error) {
-      const message = error.response?.data?.error
-        || error.message
-        || 'The assistant could not answer right now. Please try again.';
+      const errorCode = error.response?.data?.code;
+      const status = error.response?.status;
+      const message = lang === 'am'
+        ? errorCode === 'AI_NOT_CONFIGURED'
+          ? chat.errors.notConfigured
+          : !error.response
+            ? chat.errors.connectionFailed
+            : status === 400
+              ? chat.errors.invalidRequest
+              : status >= 500
+                ? chat.errors.assistantUnavailable
+                : error.response?.data?.error || chat.errors.assistantUnavailable
+        : error.response?.data?.error || error.message || chat.errors.assistantUnavailable;
       setMessages((current) => current.map((item) => (
         item.id === responseId
           ? { ...item, content: message, isError: true, isPending: false }
@@ -139,8 +179,17 @@ export default function AssistantChat() {
     void sendQuestion(submittedQuestion);
   };
 
-  const startNewChat = () => {
-    setMessages(initialMessages);
+  const startNewChat = async () => {
+    if (user?._id) {
+      try {
+        await API.delete('/assistant/dashboard/history');
+      } catch (error) {
+        setServiceError(error.response?.data?.error || chat.errors.connectionFailed);
+        return;
+      }
+    }
+    setServiceError('');
+    setMessages([{ role: 'assistant', content: chat.welcome }]);
     setQuestion('');
   };
 
@@ -165,15 +214,15 @@ export default function AssistantChat() {
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">
                     BAHIR DAR UNIVERSITY
                   </p>
-                  <h2 className="truncate text-base font-extrabold text-slate-900">Virtual Help Assistant</h2>
+                  <h2 className="truncate text-base font-extrabold text-slate-900">{chat.title}</h2>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={startNewChat}
-                  aria-label="Start a new chat"
-                  title="New chat"
+                  aria-label={chat.newChat}
+                  title={chat.newChat}
                   className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-blue-800"
                 >
                   <RotateCcw size={17} />
@@ -191,7 +240,7 @@ export default function AssistantChat() {
             <div className="mt-4 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
                 <Sparkles size={13} aria-hidden="true" />
-                Ask me anything
+                {chat.askAnything}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
@@ -202,7 +251,7 @@ export default function AssistantChat() {
                 {isConfigured
                   ? <Check size={14} aria-hidden="true" />
                   : <span className={`h-2 w-2 rounded-full bg-current ${isConfigured === null ? 'animate-pulse' : ''}`} aria-hidden="true" />}
-                {isConfigured ? 'AI configured' : isConfigured === false ? 'System help ready' : 'Connecting...'}
+                {isConfigured ? chat.aiConfigured : isConfigured === false ? chat.systemHelpReady : chat.connecting}
               </span>
             </div>
           </header>
@@ -229,14 +278,14 @@ export default function AssistantChat() {
                     {message.isPending ? (
                       <p className="flex items-center gap-2 text-slate-500" role="status">
                         <LoaderCircle size={15} className="animate-spin" />
-                        Thinking...
+                        {chat.thinking}
                       </p>
                     ) : (
                       <div className="space-y-1 whitespace-pre-wrap break-words">{renderAnswer(message.content)}</div>
                     )}
                     {message.source && (
                       <p className={`mt-1.5 text-[10px] ${isUser ? 'text-blue-100' : 'text-slate-400'}`}>
-                        {message.source}
+                        {getSourceLabel(message.source, lang)}
                       </p>
                     )}
                     {message.isError && message.question && (
@@ -247,7 +296,7 @@ export default function AssistantChat() {
                         className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                       >
                         <RotateCcw size={12} aria-hidden="true" />
-                        Try again
+                        {chat.tryAgain}
                       </button>
                     )}
                   </div>
@@ -262,8 +311,8 @@ export default function AssistantChat() {
 
             {messages.length === 1 && (
               <div className="ml-10 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Try asking</p>
-                {suggestedQuestions.map((suggestion) => (
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{chat.tryAsking}</p>
+                {chat.suggestedQuestions.map((suggestion) => (
                   <button
                     key={suggestion}
                     type="button"
@@ -279,7 +328,7 @@ export default function AssistantChat() {
             {isConfigured === false && messages.length === 1 && (
               <div className="ml-10 flex gap-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-900">
                 <CircleHelp size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>System and database questions work now. General AI answers need a server API key.</span>
+                <span>{chat.limitedHelp}</span>
               </div>
             )}
 
@@ -292,7 +341,7 @@ export default function AssistantChat() {
           </div>
 
           <form onSubmit={handleSubmit} className="border-t border-slate-100 bg-white p-4">
-            <label className="sr-only" htmlFor="assistant-question">Ask the assistant a question</label>
+            <label className="sr-only" htmlFor="assistant-question">{chat.questionLabel}</label>
             <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
               <textarea
                 ref={inputRef}
@@ -307,20 +356,20 @@ export default function AssistantChat() {
                 }}
                 maxLength={2000}
                 rows={1}
-                placeholder="Write your question..."
+                placeholder={chat.questionPlaceholder}
                 className="max-h-28 min-h-10 min-w-0 flex-1 resize-y bg-transparent px-2 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400"
               />
               <button
                 type="submit"
                 disabled={!question.trim() || isSending}
-                aria-label="Send question"
+                aria-label={chat.sendQuestion}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send size={17} />
               </button>
             </div>
             <p className="mt-2 text-center text-[10px] text-slate-400">
-              Answers use AI; university figures come from the live database.
+              {chat.answerSource}
             </p>
           </form>
         </section>

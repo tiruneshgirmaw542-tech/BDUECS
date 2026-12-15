@@ -1,8 +1,10 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Award, X, FileCheck, History } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 export default function Sidebar({ mobileOpen, onClose }) {
+  const { translateMenuLabel } = useApp();
   const navItems = [
     { label: 'Dashboard', path: '/hr-dashboard', icon: '📊' },
     { label: 'Employees', path: '/hr-dashboard/employees', icon: '👥' },
@@ -59,7 +61,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
                 <span className="text-sm flex items-center justify-center w-5 h-5">
                   {typeof item.icon === 'string' ? item.icon : item.icon}
                 </span>
-                <span>{item.label}</span>
+                <span>{translateMenuLabel(item.label)}</span>
               </NavLink>
             ))}
           </nav>

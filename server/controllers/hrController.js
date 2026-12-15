@@ -18,7 +18,32 @@ const notifyHROfficers = async (title, message, event = "newClearanceRequest") =
 
 export const createHRClearance = async (req, res) => {
   try {
-    const { employeeId, clearanceType, hrRemarks, requestDate, effectiveSeparationDate } = req.body;
+    const { employeeId, clearanceType, hrRemarks, requestDate, effectiveSeparationDate, additionalNotes } = req.body;
+    const hrClearanceReasons = {
+      "Deceased Employee Clearance": "The employee has passed away.",
+      "Employee Missing / Unreachable Clearance": "The employee is absent and cannot be contacted.",
+      "Medical Incapacity Clearance": "The employee is medically unable to continue working.",
+      "Mandatory Retirement Clearance": "The employee has reached the official retirement age.",
+      "Contract Expiration Clearance": "The employee's employment contract has expired.",
+      "Employment Termination Clearance": "The employee's employment has been terminated according to institutional rules.",
+      "Disciplinary Dismissal Clearance": "The employee has been dismissed following a formal disciplinary decision.",
+      "Long-Term Absence Clearance": "The employee has been absent from work for an extended period without authorization.",
+      "Organizational Restructuring Clearance": "The employee's position has been eliminated due to organizational restructuring.",
+      "End of Temporary Employment Clearance": "The employee's temporary employment period has ended.",
+      "Compulsory Separation Clearance": "The employee must leave employment due to an applicable institutional or legal decision.",
+      "Other Administrative Clearance": "The employee must leave employment for another officially approved administrative reason.",
+    };
+
+    if (!hrClearanceReasons[clearanceType]) {
+      return res.status(400).json({ success: false, message: "Choose a valid HR-initiated clearance type." });
+    }
+    const clearanceReason = String(hrRemarks || "").trim();
+    if (!clearanceReason) {
+      return res.status(400).json({ success: false, message: "A clearance reason is required." });
+    }
+    if (!effectiveSeparationDate) {
+      return res.status(400).json({ success: false, message: "The effective date is required." });
+    }
     const authenticatedUserId = req.user?._id || req.user?.id;
     const employeeQuery = employeeId
       ? { _id: employeeId }
@@ -42,11 +67,12 @@ export const createHRClearance = async (req, res) => {
       employeeId: employee._id,
       departmentId: employee.department,
       departmentHeadId,
-      reason: hrRemarks || clearanceType || "HR clearance request",
+      reason: clearanceReason,
       requestSource: "hr",
       clearanceType: clearanceType || "Employee Clearance",
       requestDate: requestDate || undefined,
       effectiveSeparationDate: effectiveSeparationDate || null,
+      additionalInfo: String(additionalNotes || "").trim(),
       status: "PENDING_DEPARTMENT_HEAD",
       overallStatus: "Pending Dept Head Approval",
       approvals: {

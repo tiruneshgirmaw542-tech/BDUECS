@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/authContext.jsx';
 import { Bell, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PreferenceControls from '../PreferenceControls.jsx';
+import { useApp } from '../../context/AppContext.jsx';
 
 const resolveProfileImageUrl = (value) => {
   if (!value) return '';
@@ -12,6 +14,7 @@ const resolveProfileImageUrl = (value) => {
 
 const AcademicNavbar = ({ onMenuClick, onLogout }) => {
   const { user } = useAuth();
+  const { translateMenuLabel, t } = useApp();
   const navigate = useNavigate();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -41,17 +44,18 @@ const AcademicNavbar = ({ onMenuClick, onLogout }) => {
         </div>
 
         <div>
-          <p className="text-sm font-bold tracking-wide uppercase">BDU Employee Clearance System</p>
+          <p className="text-sm font-bold tracking-wide uppercase">{t.universityName} {translateMenuLabel('Employee Clearance System')}</p>
         </div>
 
         <div>
           <span className="text-xs font-medium text-emerald-100">
-            <h1 className="text-xs text-emerald-100 font-medium">Welcome, {user?.name || user?.fullName || user?.username || 'Academic Officer'}</h1>
+            <h1 className="text-xs text-emerald-100 font-medium">{translateMenuLabel('Welcome')}, {user?.name || user?.fullName || user?.username || 'Academic Officer'}</h1>
           </span>
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
+        <PreferenceControls />
         <div className="relative">
           <button
             type="button"
@@ -65,7 +69,7 @@ const AcademicNavbar = ({ onMenuClick, onLogout }) => {
           {notificationsOpen && (
             <div className="absolute right-0 top-11 w-72 rounded-xl border border-emerald-700 bg-emerald-900 p-3 shadow-2xl text-white z-50">
               <div className="flex items-center justify-between border-b border-emerald-800 pb-2">
-                <p className="text-sm font-semibold">Notifications</p>
+                <p className="text-sm font-semibold">{translateMenuLabel('Notifications')}</p>
                 <span className="text-[10px] text-emerald-300">2 unread</span>
               </div>
               <button
@@ -105,14 +109,14 @@ const AcademicNavbar = ({ onMenuClick, onLogout }) => {
                 onClick={() => navigate('/academic-dashboard/profile')}
                 className="w-full rounded-lg px-3 py-2 text-left text-xs text-emerald-100 hover:bg-emerald-800"
               >
-                My profile
+                {t.ui.common.myProfile}
               </button>
               <button
                 type="button"
                 onClick={onLogout}
                 className="w-full rounded-lg px-3 py-2 text-left text-xs text-rose-300 hover:bg-emerald-800"
               >
-                Log out
+                {t.ui.common.logOut}
               </button>
             </div>
           )}
@@ -138,7 +142,7 @@ const AcademicNavbar = ({ onMenuClick, onLogout }) => {
           className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:border-rose-400/60 hover:bg-rose-500/20 hover:text-white"
         >
           <LogOut size={15} />
-          <span className="hidden sm:inline">Logout</span>
+          <span className="hidden sm:inline">{t.ui.common.logout}</span>
         </button>
       </div>
     </header>

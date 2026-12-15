@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useApp } from "../context/AppContext.jsx";
 
 import img1 from "../assets/image1.png";
 import img2 from "../assets/image2.png";
 import img3 from "../assets/image3.png";
 
 const Hero = () => {
+  const { t } = useApp();
   const images = [img1, img2, img3];
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -52,7 +54,7 @@ const Hero = () => {
           className="flex max-w-5xl flex-col items-center justify-center"
         >
           <h1 className="text-3xl font-black uppercase tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] sm:text-4xl md:text-5xl lg:text-6xl leading-tight">
-            Bahir Dar <span className="text-yellow-400 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]">University</span> Employee Clearance System
+            {t.home.heroTitle}
           </h1>
         </motion.div>
       </div>
@@ -64,7 +66,7 @@ const Hero = () => {
             key={index}
             type="button"
             onClick={() => setCurrentIndex(index)}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={`${t.home.goToSlide} ${index + 1}`}
             className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
               index === currentIndex ? "w-6 bg-[#FFD700] shadow-[0_0_10px_#FFD700]" : "w-2 bg-slate-300 hover:bg-white"
             }`}

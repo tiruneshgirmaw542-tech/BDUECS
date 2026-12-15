@@ -3,41 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Phone, Mail, MapPin, Globe, X, Info, ChevronRight, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import bduLogo from '../assets/bdu-logo.png';
+import { useApp } from '../context/AppContext.jsx';
 
 const quickLinks = [
-  { label: 'Home', path: '/' },
-  { label: 'About Us', path: '/about' },
-  { label: 'Services', path: '/services' },
-  { label: 'Instructions', path: '/instructions' },
-  { label: 'Contact', path: '/contact' },
-];
-
-const supportLinks = [
-  { 
-    label: 'User Guide', 
-    content: "Welcome to the Bahir Dar University Employee Clearance System. This guide walks you through logging in, submitting your clearance request, tracking department approvals, and downloading your final digital certificate.",
-    path: '/instructions'
-  },
-  { 
-    label: 'FAQs', 
-    content: "Q: How long does clearance take?\nA: It depends on departmental response times, usually between 1 to 3 working days.\n\nQ: What if a department rejects my request?\nA: You will be notified with comments specifying what needs to be fixed or returned.",
-    path: '/instructions' 
-  },
-  { 
-    label: 'Support Center', 
-    content: "Need technical assistance? Contact our ICT support team at ict@bdu.edu.et or call the campus helpline during working hours from Monday to Friday.",
-    path: '/contact' 
-  },
-  { 
-    label: 'Privacy Policy', 
-    content: "We protect your personal and employment records with robust institutional security standards. Data is strictly utilized for university clearance administration workflows.",
-    path: '/about' 
-  },
-  { 
-    label: 'Terms of Use', 
-    content: "By accessing and using this portal, employees and officers agree to abide by Bahir Dar University's digital administrative guidelines and secure data policies.",
-    path: '/about' 
-  },
+  { path: '/home' },
+  { path: '/about' },
+  { path: '/services' },
+  { path: '/instructions' },
+  { path: '/contact' },
 ];
 
 // Inline SVG icon components for reliable rendering (no external image loading)
@@ -106,6 +79,8 @@ const socialLinks = [
 
 export default function HomeFooter() {
   const navigate = useNavigate();
+  const { t } = useApp();
+  const footer = t.footer;
   const [activeModal, setActiveModal] = useState(null);
 
   return (
@@ -123,23 +98,23 @@ export default function HomeFooter() {
                 className="h-14 w-14 shrink-0 rounded-full bg-white p-1 object-contain border-none shadow-md"
               />
               <div>
-                <h3 className="font-bold text-white text-base leading-snug">Bahir Dar University</h3>
-                <p className="mt-0.5 text-amber-400 text-xs font-medium">Knowledge for a Better Tomorrow</p>
+                <h3 className="font-bold text-white text-base leading-snug">{footer.university}</h3>
+                <p className="mt-0.5 text-amber-400 text-xs font-medium">{footer.slogan}</p>
               </div>
             </div>
             <p className="text-slate-300 text-xs leading-relaxed">
-              Bahir Dar University (BDU) is a leading higher education institution in Ethiopia, committed to excellence in teaching, research and community service.
+              {footer.description}
             </p>
             {/* Help & Support modal triggers */}
             <div className="flex flex-wrap gap-2 pt-2">
-              {supportLinks.map((item) => (
+              {footer.supportItems.map((item, index) => (
                 <button
                   key={item.label}
                   type="button"
-                  onClick={() => setActiveModal(item)}
+                  onClick={() => setActiveModal({ ...item, path: index < 2 ? '/instructions' : index === 2 ? '/contact' : '/about' })}
                   className="text-[11px] text-slate-400 hover:text-white underline underline-offset-2 transition-colors"
                 >
-                  {item.label}
+                  {footer.supportItems[index].label}
                 </button>
               ))}
             </div>
@@ -147,17 +122,17 @@ export default function HomeFooter() {
           
           {/* Column 2: Quick Links */}
           <div className="flex flex-col items-start space-y-3">
-            <h3 className="text-base font-bold text-white tracking-wide">Quick Links</h3>
+            <h3 className="text-base font-bold text-white tracking-wide">{footer.quickLinksTitle}</h3>
             <ul className="space-y-2 text-slate-300 text-xs w-full">
-              {quickLinks.map((item) => (
-                <li key={item.label}>
+              {quickLinks.map((item, index) => (
+                <li key={item.path}>
                   <button
                     type="button"
                     onClick={() => navigate(item.path)}
                     className="flex items-center gap-2 text-left hover:text-white transition-colors group"
                   >
                     <ChevronRight size={14} className="text-slate-400 group-hover:text-white shrink-0" />
-                    <span>{item.label}</span>
+                    <span>{footer.quickLinks[index]}</span>
                   </button>
                 </li>
               ))}
@@ -166,14 +141,14 @@ export default function HomeFooter() {
 
           {/* Column 3: Contact Us */}
           <div className="flex flex-col items-start space-y-3">
-            <h3 className="text-base font-bold text-white tracking-wide">Contact Us</h3>
+            <h3 className="text-base font-bold text-white tracking-wide">{footer.contactTitle}</h3>
             <div className="space-y-3 text-xs text-slate-300 w-full">
               <div className="flex items-start gap-2.5">
                 <MapPin size={16} className="shrink-0 text-slate-300 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-white">ICT Directorate</p>
-                  <p className="text-slate-300">Bahir Dar University</p>
-                  <p className="text-slate-300">Main Campus, Bahir Dar, Ethiopia</p>
+                  <p className="font-semibold text-white">{footer.ictDirectorate}</p>
+                  <p className="text-slate-300">{footer.university}</p>
+                  <p className="text-slate-300">{footer.mainCampus}</p>
                 </div>
               </div>
               
@@ -201,7 +176,7 @@ export default function HomeFooter() {
 
           {/* Column 4: Follow Us & Slogan */}
           <div className="flex flex-col items-start space-y-4">
-            <h3 className="text-base font-bold text-white tracking-wide">Follow Us</h3>
+            <h3 className="text-base font-bold text-white tracking-wide">{footer.followUs}</h3>
             <div className="flex flex-wrap items-center gap-2.5">
               {socialLinks.map((social) => {
                 const IconComp = social.Icon;
@@ -223,8 +198,8 @@ export default function HomeFooter() {
 
             <div className="pt-2">
               <p className="text-slate-300 text-lg font-serif italic tracking-wide">
-                Together for a <br />
-                <span className="font-semibold text-white">Smarter BDU</span>
+                {footer.mottoFirst} <br />
+                <span className="font-semibold text-white">{footer.mottoSecond}</span>
               </p>
             </div>
           </div>
@@ -233,10 +208,10 @@ export default function HomeFooter() {
 
         {/* Bottom Bar: Copyright & Developer Info */}
         <div className="mt-12 pt-4 border-t border-slate-800/80 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© 2026 Bahir Dar University. All Rights Reserved.</p>
+          <p>{footer.copyright}</p>
           <div className="flex items-center gap-1.5 text-slate-400">
             <Settings size={14} className="text-blue-400 animate-spin" style={{ animationDuration: '10s' }} />
-            <span>Designed &amp; Developed by ICT Directorate</span>
+            <span>{footer.developer}</span>
           </div>
         </div>
       </footer>
@@ -249,7 +224,7 @@ export default function HomeFooter() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full relative border-0 text-slate-900"
+              className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl max-w-md w-full relative border-0 text-slate-900 dark:text-white"
             >
               <button
                 onClick={() => setActiveModal(null)}
@@ -262,10 +237,10 @@ export default function HomeFooter() {
                 <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mb-4">
                   <Info className="w-5 h-5" />
                 </div>
-                <h3 className="text-xl font-black text-[#001731] mb-3">
+                <h3 className="text-xl font-black text-[#001731] dark:text-white mb-3">
                   {activeModal.label}
                 </h3>
-                <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-line mb-6">
+                <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line mb-6">
                   {activeModal.content}
                 </p>
 
@@ -278,13 +253,13 @@ export default function HomeFooter() {
                     }}
                     className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg text-sm border-none"
                   >
-                    Go to Page
+                    {footer.goToPage}
                   </button>
                   <button
                     onClick={() => setActiveModal(null)}
                     className="px-5 py-3 bg-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-300 transition-colors text-sm border-none"
                   >
-                    Close
+                    {footer.close}
                   </button>
                 </div>
               </div>

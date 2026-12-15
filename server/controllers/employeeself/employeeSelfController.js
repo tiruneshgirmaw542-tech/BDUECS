@@ -1,4 +1,8 @@
-﻿import Employee from '../../models/Employee.js';
+﻿import fs from 'fs/promises';
+import path from 'path';
+import { randomUUID } from 'crypto';
+import { fileURLToPath } from 'url';
+import Employee from '../../models/Employee.js';
 import User from '../../models/User.js';
 import Department from '../../models/Department.js';
 import Clearance from '../../models/Clearance.js';
@@ -6,6 +10,44 @@ import DepartmentApproval from '../../models/DepartmentApproval.js';
 import Notification from '../../models/Notification.js';
 import { findDepartmentHead } from '../../utils/departmentRouting.js';
 import { isNotificationEnabled } from '../../utils/notificationPolicy.js';
+
+const uploadsDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/uploads');
+
+const storeClearanceDocuments = async (files) => {
+  const uploadedDocuments = [];
+  await fs.mkdir(uploadsDirectory, { recursive: true });
+
+  try {
+    for (const [fieldName, fileList] of Object.entries(files || {})) {
+      for (const file of fileList) {
+        const filename = `${fieldName}-${randomUUID()}${path.extname(file.originalname).toLowerCase()}`;
+        await fs.writeFile(path.join(uploadsDirectory, filename), file.buffer, { flag: 'wx' });
+        uploadedDocuments.push({
+          path: `/uploads/${filename}`,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+        });
+      }
+    }
+  } catch (error) {
+    await removeClearanceDocuments(uploadedDocuments);
+    throw error;
+  }
+
+  return uploadedDocuments;
+};
+
+const removeClearanceDocuments = async (documents) => {
+  await Promise.all(documents.map(async (document) => {
+    try {
+      await fs.unlink(path.join(uploadsDirectory, path.basename(document.path)));
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        console.error('Failed to remove an unassociated clearance document:', error.message);
+      }
+    }
+  }));
+};
 
 const getProfileImageUrl = (profileImage) => {
   if (!profileImage || profileImage.startsWith('http') || profileImage.startsWith('data:')) {
@@ -190,9 +232,36 @@ export const resubmitClearance = async (req, res) => {
 };
 
 export const startClearance = async (req, res) => {
+  let storedDocuments = [];
+  let clearanceSaved = false;
+
   try {
-    const { requestType, reason, expectedDate, lastWorkingDate, additionalInfo } = req.body;
+    const {
+      requestType,
+      specifyClearanceType,
+      reason,
+      expectedDate,
+      lastWorkingDate,
+      additionalInfo,
+    } = req.body;
+    const allowedRequestTypes = ['Employee Clearance', 'Regular Clearance', 'End of Contract', 'Special Clearance', 'Study Leave', 'Other'];
+    const selectedType = String(requestType || '').trim();
+    const customType = String(specifyClearanceType || '').trim();
+    const notes = String(additionalInfo || '').trim();
     const userId = req.user?._id || req.user?.id;
+
+    if (!allowedRequestTypes.includes(selectedType)) {
+      return res.status(400).json({ success: false, message: 'Choose a valid clearance type.' });
+    }
+    if (selectedType === 'Other' && !customType) {
+      return res.status(400).json({ success: false, message: 'Specify the clearance type.' });
+    }
+    if (selectedType === 'Other' && customType.length > 120) {
+      return res.status(400).json({ success: false, message: 'The specified clearance type must be 120 characters or fewer.' });
+    }
+    if (!notes) {
+      return res.status(400).json({ success: false, message: 'Additional Notes / Remarks are required.' });
+    }
 
     if (!userId) {
       return res.status(401).json({ success: false, message: 'User authentication failed' });
@@ -255,14 +324,20 @@ export const startClearance = async (req, res) => {
       employeeId: employee._id,
       departmentId: department._id,
       departmentHeadId,
+      clearanceType: selectedType === 'Other' ? customType : selectedType,
       reason: reason || 'Resignation due to new opportunity',
+      expectedDate: expectedDate || null,
       effectiveSeparationDate: lastWorkingDate || null,
+      additionalInfo: notes,
       status: 'PENDING_DEPARTMENT_HEAD',
       overallStatus: 'Pending Dept Head Approval',
       approvals: defaultApprovals,
     });
 
+    storedDocuments = await storeClearanceDocuments(req.files);
+    newClearance.supportingDocuments = storedDocuments;
     await newClearance.save();
+    clearanceSaved = true;
 
     await DepartmentApproval.create({
       employeeId: employee._id,
@@ -299,6 +374,7 @@ export const startClearance = async (req, res) => {
     });
   } catch (error) {
     console.error('Backend Error in startClearance:', error);
+    if (!clearanceSaved) await removeClearanceDocuments(storedDocuments);
     const msg = error.message || 'Failed to submit request';
       return res.status(400).json({
         success: false,

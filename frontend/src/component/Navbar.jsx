@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { Menu, X, LogIn } from "lucide-react";
 import { useApp } from "../context/AppContext"; // እዚህ ጋር Context ን እናስገባለን
+import PreferenceControls from "./PreferenceControls.jsx"; // እዚህ ጋር Context ን እናስገባለን
 import bduLogo from "../assets/bdu-logo.png";
 
 export default function HomeNavbar() {
@@ -69,6 +70,7 @@ export default function HomeNavbar() {
 
         {/* Right Action Area */}
         <div className="hidden md:flex items-center gap-3.5">
+          <PreferenceControls />
           <button
             type="button"
             onClick={() => {
@@ -100,6 +102,7 @@ export default function HomeNavbar() {
         <div className={`border-t px-6 py-6 md:hidden transition-colors ${
           darkMode ? "bg-slate-950 border-slate-800" : "bg-[#001529] border-blue-900"
         }`}>
+          <div className="mb-4"><PreferenceControls /></div>
           <nav className="flex flex-col gap-3.5 text-base font-semibold">
             {t.links.map((link) => (
               <NavLink

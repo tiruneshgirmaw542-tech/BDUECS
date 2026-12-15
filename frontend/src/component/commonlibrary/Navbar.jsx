@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/authContext'
 import { Bell, User, LogOut, Menu } from 'lucide-react'
 import logo from '../../assets/bdu-logo.png'
+import PreferenceControls from '../PreferenceControls.jsx';
+import { useApp } from '../../context/AppContext.jsx';
 
 const resolveProfileImageUrl = (value) => {
   if (!value) return ''
@@ -13,6 +15,7 @@ const resolveProfileImageUrl = (value) => {
 
 const Navbar = ({ onLogoutClick, onMenuClick }) => {
   const { user } = useAuth()
+  const { translateMenuLabel, t } = useApp()
   const navigate = useNavigate()
   const profileImageUrl = resolveProfileImageUrl(user?.profileImage)
   const [imageError, setImageError] = useState(false)
@@ -31,7 +34,7 @@ const Navbar = ({ onLogoutClick, onMenuClick }) => {
           <img src={logo} alt="BDU Logo" className="w-10 h-10" />
           <div>
             <h1 className="text-sm md:text-base font-extrabold tracking-wider text-amber-400 uppercase">
-             BDUEmployee Clearance  System
+             {t.universityName} {translateMenuLabel('Employee Clearance System')}
             </h1>
           </div>
           </div>
@@ -54,12 +57,13 @@ const Navbar = ({ onLogoutClick, onMenuClick }) => {
 
         {/* Action Controls & User Info */}
         <div className="flex items-center gap-5">
+          <PreferenceControls />
           <button
             type="button"
             onClick={() => navigate(notificationPath)}
             aria-label="Open notifications"
             className="relative text-slate-300 hover:text-teal-400 transition-colors p-1.5 rounded-full hover:bg-slate-800"
-            title="Notifications"
+            title={translateMenuLabel('Notifications')}
           >
             <Bell className="w-4 h-4" />
             <span className="absolute top-1 right-1 w-2 h-2 bg-teal-500 rounded-full animate-pulse" />
@@ -97,7 +101,7 @@ const Navbar = ({ onLogoutClick, onMenuClick }) => {
             className="flex items-center gap-1.5 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-2.5 py-1.5 rounded-md transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Logout</span>
+            <span className="hidden md:inline">{t.ui.common.logout}</span>
           </button>
         </div>
       </div>

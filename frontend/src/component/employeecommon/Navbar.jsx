@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, LogOut, Bell } from 'lucide-react';
+import PreferenceControls from '../PreferenceControls.jsx';
+import { useApp } from '../../context/AppContext.jsx';
 
 const resolveProfileImageUrl = (value) => {
   if (!value) return '';
@@ -9,6 +11,7 @@ const resolveProfileImageUrl = (value) => {
 };
 
 export default function Navbar({ setSidebarOpen, onOpenLogoutModal, user }) {
+  const { translateMenuLabel, t } = useApp();
   const [imageError, setImageError] = useState(false);
   const profileImageUrl = resolveProfileImageUrl(user?.profileImage);
 
@@ -24,7 +27,7 @@ export default function Navbar({ setSidebarOpen, onOpenLogoutModal, user }) {
           <button
             onClick={() => setSidebarOpen((prev) => !prev)}
             className="lg:hidden p-2 hover:bg-emerald-800 rounded-lg transition text-emerald-200"
-            aria-label="Toggle sidebar"
+            aria-label={translateMenuLabel('Toggle sidebar')}
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -32,18 +35,19 @@ export default function Navbar({ setSidebarOpen, onOpenLogoutModal, user }) {
           <img src="/src/assets/bdu-logo.png" alt="BDU Logo" className="w-10 h-10 object-contain" />
           <div>
             <h1 className="text-sm md:text-base font-extrabold tracking-wider text-amber-400 uppercase">
-              BDU Employee Clearance System
+              {t.universityName} {translateMenuLabel('Employee Clearance System')}
             </h1>
           </div>
         </div>
 
         <div className="hidden justify-center md:flex">
           <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-100 sm:text-sm">
-            Welcome, {user?.name || 'Employee'}
+            {translateMenuLabel('Welcome')}, {user?.name || 'Employee'}
           </h2>
         </div>
 
         <div className="flex items-center justify-end gap-2 sm:gap-4">
+          <PreferenceControls />
           {/* Notification Icon */}
           <button className="relative p-2 rounded-full hover:bg-emerald-800 text-emerald-200 hover:text-white transition">
             <Bell size={18} />
@@ -75,7 +79,7 @@ export default function Navbar({ setSidebarOpen, onOpenLogoutModal, user }) {
             className="hidden md:inline-flex items-center gap-2 rounded-lg bg-rose-600 hover:bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white transition shadow-sm"
           >
             <LogOut size={14} />
-            <span>Logout</span>
+            <span>{t.ui.common.logout}</span>
           </button>
         </div>
       </div>
